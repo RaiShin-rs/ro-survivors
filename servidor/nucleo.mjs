@@ -93,6 +93,11 @@ function aplicarAnexo(doc, a) {
     doc['cosmetics.v1'] = JSON.stringify(c);
   }
 }
+// o que a conta pode oferecer no comercio da praca (o jogo ainda tira os equipados e os iniciais)
+function tradavel(doc) {
+  const c = lerParte(doc, 'account.v1', null) ?? {};
+  return { uids: (c.inventory ?? []).map((i) => i.uid), cards: c.cards ?? {}, ores: c.materials ?? {}, kafra: c.kafra ?? 0 };
+}
 // Rune Coin: R$ 1,00 = 1.000 RC, ou seja 1 centavo = 10 RC
 const RC_POR_CENTAVO = 10;
 const COSMETICOS = new Set(DADOS_JOGO.cosmeticos);
@@ -123,7 +128,7 @@ async function assinaturaStripeValida(segredo, bruto, cabecalho) {
   return partes.filter((p) => p.startsWith('v1=')).some((p) => iguais(enc.encode(p.slice(3)), esperado));
 }
 
-function criarNucleo({ db, cfg, paginas = {} }) {
+function criarNucleo({ db, cfg, paginas = {}, aoCarta = () => {} }) {
   // ---------- ajudantes de banco ----------
   async function limitar(chave, max, janelaMs) {
     const n = (await db.get('SELECT COUNT(*) n FROM tentativas WHERE chave = ? AND at > ?', chave, agora() - janelaMs)).n;
@@ -188,6 +193,7 @@ function criarNucleo({ db, cfg, paginas = {} }) {
   async function enviarCarta(userId, kind, title, body, attach) {
     const r = await db.run('INSERT INTO mail (user_id, kind, title, body, attach, at) VALUES (?, ?, ?, ?, ?, ?)',
       userId, kind, JSON.stringify(texto3(title)), JSON.stringify(texto3(body)), attach ? JSON.stringify(attach) : null, agora());
+    if (userId) aoCarta(userId);
     return r.lastId;
   }
   async function cartasDe(u) {
@@ -284,7 +290,7 @@ function criarNucleo({ db, cfg, paginas = {} }) {
     'POST questions/decline': async (req) => { const u = await usuarioDaSessao(req); await db.run("UPDATE users SET recovery = 'declined' WHERE id = ? AND recovery IS NULL", u.id); return { ok: true }; },
     'GET save': async (req) => {
       const u = await usuarioDaSessao(req), s = await lerSave(u.id);
-      return { rev: s.rev, doc: s.doc, name: u.name, recovery: u.recovery ?? null, pending: [], gm: (await gms()).has(u.id) };
+      return { rev: s.rev, doc: s.doc, name: u.name, recovery: u.recovery ?? null, pending: [], gm: (await gms()).has(u.id), trade: tradavel(s.doc) };
     },
     'PUT save': async (req, b) => {
       const u = await usuarioDaSessao(req);
@@ -312,7 +318,7 @@ function criarNucleo({ db, cfg, paginas = {} }) {
       for (const x of r.suspeitas.slice(0, 5)) extra.push(['INSERT INTO suspeitas (user_id, at, tipo, detalhe, corrigido) VALUES (?, ?, ?, ?, ?)', [u.id, agora(), x.tipo, x.detalhe.slice(0, 500), r.corrigido ? 1 : 0]]);
       await db.batch(extra);
       // o que foi corrigido volta para o jogo, que troca o save local por este e mostra o castigo
-      return r.corrigido ? { rev: s.rev + 1, doc: r.doc, pego: true } : { rev: s.rev + 1 };
+      return r.corrigido ? { rev: s.rev + 1, doc: r.doc, pego: true, trade: tradavel(r.doc) } : { rev: s.rev + 1, trade: tradavel(r.doc) };
     },
     'POST enter': async (req) => { await usuarioDaSessao(req); return { ok: true }; },
     'GET mail': async (req) => cartasDe(await usuarioDaSessao(req)),

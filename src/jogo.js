@@ -1744,7 +1744,8 @@ async function startRun(a, e, t = Nr(), s = "prontera", n = null, o = 1, i = nul
     h = null;
   if (c && !i) {
     const T = sessionToken();
-    if (T)
+    // a Endless Tower validada pelo servidor antigo nao existe na versao online: la ela roda local, como o resto
+    if (T && !isDevMode())
       try {
         if (r) {
           const q = await $i_2.restore(Ac(1), T, r);

@@ -116,7 +116,7 @@ function d_(a) {
 let uy = null;
 function isOfficialHost() {
   if (uy === null) {
-    uy = c_.includes(d_(location.hostname));
+    uy = c_.includes(d_(location.hostname)) || !!window.__rsOnline; // versao online (Cloudflare) tambem e a oficial
   }
   return uy;
 }
