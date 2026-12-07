@@ -4232,8 +4232,8 @@ const cl = {
   "Daño del Acolyte: INT camino de Priest, STR camino de Monk.":
     "Acolyte damage: INT on the way to Priest, STR on the way to Monk.",
   "Actualizando… {p}%": "Updating… {p}%",
-  "Rune Survivors es un fan game no oficial y gratuito, sin anuncios ni compras.":
-    "Rune Survivors is an unofficial, free fan game with no ads or purchases.",
+  "Rune Survivors es un juego gratuito, sin anuncios ni compras.":
+    "Rune Survivors is a free game with no ads or purchases.",
   Denunciar: "Report",
   "Insultos o acoso": "Insults or harassment",
   "Venta por dinero real (RMT)": "Selling for real money (RMT)",

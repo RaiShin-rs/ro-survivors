@@ -4181,8 +4181,8 @@ const aN = {
   "Daño del Acolyte: INT camino de Priest, STR camino de Monk.":
     "アコライトのダメージ：プリースト系ならINT、モンク系ならSTR。",
   "Actualizando… {p}%": "更新中… {p}%",
-  "Rune Survivors es un fan game no oficial y gratuito, sin anuncios ni compras.":
-    "Rune Survivors は非公式の無料ファンゲームで、広告も課金もありません。",
+  "Rune Survivors es un juego gratuito, sin anuncios ni compras.":
+    "Rune Survivors は無料のゲームで、広告も課金もありません。",
   Denunciar: "通報",
   "Insultos o acoso": "暴言・嫌がらせ",
   "Venta por dinero real (RMT)": "リアルマネー取引（RMT）",
