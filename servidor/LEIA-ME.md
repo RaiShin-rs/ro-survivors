@@ -108,7 +108,24 @@ sqlite3 /srv/rune/dados/jogo.db ".backup '/srv/rune/backup/jogo-$(date +%F).db'"
 node servidor/teste.mjs
 ```
 
+## Proteção contra trapaça (`vigia.mjs`)
+
+O servidor compara cada save novo com o anterior antes de gravar.
+
+**Corrige sozinho** (o que é impossível no jogo) e devolve o save certo para o jogo:
+- Puntos Kafra que subiram mais do que a venda no Armeiro do que saiu da conta permite (é a única fonte de Kafra; o correio e a loja são aplicados pelo próprio servidor);
+- cosméticos marcados como `"exclusivo": true` no catálogo da loja, para quem não comprou nem ganhou pelo correio;
+- nível acima de 99 / nível de classe acima de 70, qualidade ou refino acima do máximo, números negativos.
+
+Quando corrige, o jogo do trapaceiro pausa, o Baphomet aparece, zoa e dá uma machadada: morte instantânea (a partida acaba; fora de partida, volta para a tela inicial).
+
+**Só avisa** no painel Admin → **Suspeitos** (o que é possível, mas improvável): muitos itens ou Relics de uma vez, níveis subindo rápido demais, andar da torre que o tempo jogado não permite, itens que não existem no jogo. Você decide se bloqueia.
+
+**Ranking da torre**: conta só o andar que o tempo jogado permite (pelo menos 1 minuto por andar), então pular direto para o andar 100 não sobe no ranking.
+
+Os limites do jogo (itens, cartas, cosméticos, valores de venda) ficam em `servidor/dados-jogo.json`. Se entrarem itens novos no jogo, gere de novo com `node ferramentas/gerar-dados-servidor.cjs` (precisa do Playwright).
+
 ## Limites desta versão
 
-- A jogabilidade roda no aparelho do jogador, e o servidor guarda o save que o jogo manda. Quem souber mexer no navegador consegue editar o próprio save (e o ranking). As compras são seguras: o item só é entregue quando o Stripe confirma o pagamento.
+- A partida em si roda no aparelho do jogador. A proteção acima pega o que é impossível ou exagerado; quem forjar uma partida "plausível" (um ou outro item bom a mais) passa. A conferência completa das partidas, como no jogo original, é um projeto à parte.
 - O chat, as trocas e o grupo online do jogo original não fazem parte desta versão.

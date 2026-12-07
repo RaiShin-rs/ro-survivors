@@ -7,6 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import { inspecionar } from './vigia.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -43,6 +44,11 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS purchases (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, item TEXT NOT NULL, name TEXT NOT NULL,
     amount INTEGER NOT NULL, currency TEXT NOT NULL, stripe_id TEXT UNIQUE, status TEXT NOT NULL, at INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS recover_tries (user_id INTEGER NOT NULL, at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS vigia (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, torre TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS ganhos (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, cosmetic INTEGER NOT NULL, PRIMARY KEY (user_id, cosmetic));
+  CREATE TABLE IF NOT EXISTS suspeitas (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    at INTEGER NOT NULL, tipo TEXT NOT NULL, detalhe TEXT NOT NULL, corrigido INTEGER NOT NULL, visto INTEGER NOT NULL DEFAULT 0);
+  CREATE INDEX IF NOT EXISTS suspeitas_user ON suspeitas(user_id, at);
   CREATE INDEX IF NOT EXISTS mail_user ON mail(user_id);
   CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
 `);
@@ -125,8 +131,17 @@ function validaRespostas(r) { return Array.isArray(r) && r.length === 5 && r.eve
 const DOC_KEY = /^(characters\.v1|account\.v1|achievements\.v1|pets\.v1|cosmetics\.v1|run\.v1\.[\w-]{1,40}|stages-seen\.v1\.[\w-]{1,40})$/;
 const LIMITE_SAVE = 5 * 1024 * 1024;
 function lerSave(id) {
-  const s = q('SELECT rev, doc FROM saves WHERE user_id = ?').get(id);
-  return s ? { rev: s.rev, doc: JSON.parse(s.doc) } : { rev: 0, doc: {} };
+  const s = q('SELECT rev, doc, updated FROM saves WHERE user_id = ?').get(id);
+  return s ? { rev: s.rev, doc: JSON.parse(s.doc), updated: s.updated } : { rev: 0, doc: {}, updated: agora() };
+}
+const torreDe = (id) => { const v = q('SELECT torre FROM vigia WHERE user_id = ?').get(id); return v ? JSON.parse(v.torre) : {}; };
+// cosmeticos marcados como exclusivos no catalogo da loja: so ficam no save de quem comprou ou ganhou
+const exclusivos = () => new Set(catalogo().itens.filter((i) => i.exclusivo).flatMap((i) => limparAnexo(i.entrega)?.cosmetics ?? []));
+function registrarSuspeitas(id, lista, corrigido) {
+  for (const s of lista) {
+    const igual = q('SELECT 1 FROM suspeitas WHERE user_id = ? AND tipo = ? AND detalhe = ? AND at > ?').get(id, s.tipo, s.detalhe, agora() - 36e5);
+    if (!igual) q('INSERT INTO suspeitas (user_id, at, tipo, detalhe, corrigido) VALUES (?, ?, ?, ?, ?)').run(id, agora(), s.tipo, s.detalhe.slice(0, 500), corrigido ? 1 : 0);
+  }
 }
 function gravarSave(id, rev, doc) {
   q('INSERT INTO saves (user_id, rev, doc, updated) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET rev = excluded.rev, doc = excluded.doc, updated = excluded.updated')
@@ -195,11 +210,11 @@ let cacheRanking = { em: 0, linhas: [] };
 function rankingCompleto() {
   if (agora() - cacheRanking.em < 6e4) return cacheRanking.linhas;
   const linhas = [];
-  for (const s of q('SELECT s.user_id, s.doc FROM saves s JOIN users u ON u.id = s.user_id WHERE u.banned_until IS NULL').all()) {
-    const chars = lerParte(JSON.parse(s.doc), 'characters.v1', []);
+  for (const s of q('SELECT s.user_id, s.doc, v.torre FROM saves s JOIN users u ON u.id = s.user_id LEFT JOIN vigia v ON v.user_id = s.user_id WHERE u.banned_until IS NULL').all()) {
+    const chars = lerParte(JSON.parse(s.doc), 'characters.v1', []), validado = s.torre ? JSON.parse(s.torre) : {};
     if (!Array.isArray(chars)) continue;
     for (const c of chars) {
-      const best = c?.endless?.best | 0;
+      const best = Math.min(c?.endless?.best | 0, validado[c?.id] | 0); // so conta o andar que o tempo jogado permite
       if (best > 0 && !c.dev && typeof c.name === 'string') linhas.push({ user: s.user_id, char: c.id, name: c.name, job: String(c.job ?? ''), score: best, wave: best });
     }
   }
@@ -330,8 +345,13 @@ const rotas = {
       if (b.patch && typeof b.patch === 'object') { doc = { ...s.doc }; for (const [k, v] of Object.entries(b.patch)) if (v === null) delete doc[k]; else doc[k] = v; }
       if (!docValido(doc)) falha(400, 'bad');
       if (JSON.stringify(doc).length > LIMITE_SAVE) falha(413, 'tooBig');
-      gravarSave(u.id, s.rev + 1, doc);
-      return { rev: s.rev + 1 };
+      const ganhos = new Set(q('SELECT cosmetic FROM ganhos WHERE user_id = ?').all(u.id).map((g) => g.cosmetic));
+      const r = inspecionar(s.doc, doc, { minutos: (agora() - s.updated) / 6e4, exclusivos: exclusivos(), ganhos, torre: torreDe(u.id) });
+      gravarSave(u.id, s.rev + 1, r.doc);
+      q('INSERT INTO vigia (user_id, torre) VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET torre = excluded.torre').run(u.id, JSON.stringify(r.torre));
+      if (r.suspeitas.length) registrarSuspeitas(u.id, r.suspeitas, r.corrigido);
+      // o que foi corrigido volta para o jogo, que troca o save local por este
+      return r.corrigido ? { rev: s.rev + 1, doc: r.doc, pego: true } : { rev: s.rev + 1 };
     });
   },
   'POST enter': async (req) => { usuarioDaSessao(req); return { ok: true }; },
@@ -356,6 +376,7 @@ const rotas = {
       if (!m || !m.attach || m.claimed) falha(400, 'missing');
       const s = lerSave(u.id);
       aplicarAnexo(s.doc, m.attach);
+      for (const id of m.attach.cosmetics ?? []) q('INSERT INTO ganhos (user_id, cosmetic) VALUES (?, ?) ON CONFLICT DO NOTHING').run(u.id, id);
       gravarSave(u.id, s.rev + 1, s.doc);
       estado(m.id, u.id); q('UPDATE mail_state SET claimed = 1, read = 1 WHERE mail_id = ? AND user_id = ?').run(m.id, u.id);
       return { rev: s.rev + 1, doc: s.doc };
@@ -429,6 +450,7 @@ const rotasAdmin = {
       online: q('SELECT COUNT(DISTINCT user_id) n FROM sessions WHERE last > ?').get(t - 5 * 6e4).n,
       hoje: q('SELECT COUNT(DISTINCT user_id) n FROM sessions WHERE last > ?').get(t - 864e5).n,
       novasHoje: q('SELECT COUNT(*) n FROM users WHERE created > ?').get(t - 864e5).n,
+      suspeitos: q('SELECT COUNT(DISTINCT user_id) n FROM suspeitas WHERE visto = 0').get().n,
       vendas: q("SELECT currency moeda, COUNT(*) n, SUM(amount) total FROM purchases WHERE status = 'paga' GROUP BY currency").all(),
       lojaAtiva: !!CFG.stripeChave, webhook: !!CFG.stripeWebhook,
     };
@@ -441,7 +463,8 @@ const rotasAdmin = {
     const u = q('SELECT id, name, created, last_seen, banned_until, ban_reason, recovery FROM users WHERE id = ?').get(Number(url.searchParams.get('id')));
     if (!u) falha(404, 'missing');
     const s = lerSave(u.id);
-    return { conta: u, rev: s.rev, ...resumoPersonagens(s.doc), compras: q('SELECT name, amount, currency, status, at FROM purchases WHERE user_id = ? ORDER BY at DESC').all(u.id) };
+    const suspeitas = q('SELECT at, tipo, detalhe, corrigido, visto FROM suspeitas WHERE user_id = ? ORDER BY at DESC LIMIT 100').all(u.id);
+    return { conta: u, rev: s.rev, suspeitas, ...resumoPersonagens(s.doc), compras: q('SELECT name, amount, currency, status, at FROM purchases WHERE user_id = ? ORDER BY at DESC').all(u.id) };
   },
   'POST banir': async (req, b) => {
     const dias = Number(b.dias);
@@ -467,6 +490,11 @@ const rotasAdmin = {
     return { id: enviarCarta(para, anexo ? 'gift' : 'notice', b.titulo, b.texto ?? '', anexo) };
   },
   'GET cartas': async () => ({ cartas: q('SELECT m.id, m.user_id, u.name, m.kind, m.title, m.attach, m.at FROM mail m LEFT JOIN users u ON u.id = m.user_id ORDER BY m.at DESC LIMIT 50').all() }),
+  'GET suspeitos': async () => ({
+    contas: q(`SELECT u.id, u.name, u.banned_until, COUNT(*) n, MAX(s.at) ultima, GROUP_CONCAT(DISTINCT s.tipo) tipos
+      FROM suspeitas s JOIN users u ON u.id = s.user_id WHERE s.visto = 0 GROUP BY u.id ORDER BY n DESC, ultima DESC LIMIT 200`).all(),
+  }),
+  'POST suspeitos/visto': async (req, b) => { q('UPDATE suspeitas SET visto = 1 WHERE user_id = ?').run(Number(b.id)); return { ok: true }; },
   'GET loja': async () => ({ catalogo: catalogo() }),
   'PUT loja': async (req, b) => {
     const erro = validaCatalogo(b);

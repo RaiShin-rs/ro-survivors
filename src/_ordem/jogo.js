@@ -98,6 +98,7 @@ export * from "../novidades/changelog.zh.js";
 export * from "../novidades/novidades.js";
 export * from "../interface/desempenho.js";
 export * from "../jogo.js";
+export * from "../interface/castigo.js";
 export * from "../iniciar.js";
 export * from "../admin/ponte.js";
 export * from "../offline/servidor-local.js";

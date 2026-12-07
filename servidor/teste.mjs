@@ -34,6 +34,8 @@ assert.equal(r.status, 200); assert.equal(r.body.name, 'Heroi_1');
 const chars = JSON.stringify([{ id: 'c1', name: 'Aria', job: 'knight', level: 70, look: {}, endless: { best: 23 } }]);
 r = await api('PUT', '/api/save', { rev: 0, doc: { 'characters.v1': chars, 'account.v1': JSON.stringify({ inventory: [], cards: {}, kafra: 10, materials: {}, unlocks: [] }) } }, comSessao(t1));
 assert.equal(r.status, 200); assert.equal(r.body.rev, 1);
+// conta nova comeca com 0 Kafra: os 10 do save nao tem de onde ter vindo e voltam a 0
+assert.equal(JSON.parse(r.body.doc['account.v1']).kafra, 0);
 r = await api('PUT', '/api/save', { rev: 0, doc: {} }, comSessao(t1));
 assert.equal(r.status, 409); assert.equal(r.body.rev, 1); assert.ok(r.body.doc['characters.v1']);
 assert.equal((await api('PUT', '/api/save', { rev: 1, doc: { 'hack': 'x' } }, comSessao(t1))).body.error, 'bad');
@@ -51,7 +53,7 @@ assert.equal((await api('POST', '/api/mail/delete', { id: carta.id }, comSessao(
 r = await api('POST', '/api/op', { op: 'mail', id: carta.id }, comSessao(t1));
 assert.equal(r.status, 200); assert.equal(r.body.rev, 2);
 const conta = JSON.parse(r.body.doc['account.v1']);
-assert.equal(conta.kafra, 110); assert.equal(conta.cards['4001'], 2);
+assert.equal(conta.kafra, 100); assert.equal(conta.cards['4001'], 2);
 assert.deepEqual(JSON.parse(r.body.doc['cosmetics.v1']).owned, [5451]);
 assert.equal((await api('POST', '/api/op', { op: 'mail', id: carta.id }, comSessao(t1))).status, 400); // nao recolhe duas vezes
 assert.equal((await api('POST', '/api/mail/delete', { id: carta.id }, comSessao(t1))).status, 200);
@@ -63,7 +65,8 @@ await api('POST', '/api/register', { name: 'Outro', password: 'senha-forte', dec
 });
 db.exec('SELECT 1'); // so para garantir que o banco esta aberto
 r = await api('GET', '/api/ladder?season=current&job=all', null, comSessao(t1));
-assert.equal(r.body.rows[0].name, 'Bob'); assert.equal(r.body.rows[1].name, 'Aria'); assert.equal(r.body.rows[1].mine, true); assert.equal(r.body.me.length, 1);
+// os dois pularam direto para andares altos sem tempo de jogo: o ranking so conta o andar 1 de cada
+assert.equal(r.body.rows.length, 2); assert.ok(r.body.rows.every((l) => l.wave === 1)); assert.equal(r.body.me.length, 1);
 assert.equal((await api('GET', '/api/ladder?season=all&job=knight')).body.rows.length, 1);
 
 // recuperar senha pelas respostas
@@ -100,6 +103,48 @@ assert.equal((await webhook(ev, assinar(ev))).status, 200); // repetido: nao ent
 r = await api('GET', '/api/mail', null, comSessao(t3));
 assert.equal(r.body.mail.filter((m) => m.kind === 'gift' && m.attach?.kafra === 500).length, 1);
 assert.equal((await api('GET', '/api/shop/purchases', null, comSessao(t3))).body.compras[0].status, 'paga');
+
+// vigia: formula de venda igual a do jogo
+const { valorVenda, DADOS_JOGO } = await import('./vigia.mjs');
+for (const a of DADOS_JOGO.amostras) assert.equal(valorVenda(a.item), a.valor, `venda do item ${a.item.itemId}`);
+// venda legitima: some um item, Kafra sobe o valor dele -> aceito
+r = await api('GET', '/api/save', null, comSessao(t3));
+let rev = r.body.rev, doc = r.body.doc;
+const item = DADOS_JOGO.amostras[5].item, valor = DADOS_JOGO.amostras[5].valor;
+const acc = (d) => JSON.parse(d['account.v1']);
+const comConta = (d, f) => { const a = acc(d); f(a); return { ...d, 'account.v1': JSON.stringify(a) }; };
+// o item precisa estar no save do servidor antes (como se viesse de uma partida)
+doc = comConta(doc, (a) => a.inventory.push({ uid: 'u-venda', ...item }));
+r = await api('PUT', '/api/save', { rev, doc }, comSessao(t3)); rev = r.body.rev;
+const k0 = acc(doc).kafra;
+doc = comConta(doc, (a) => { a.inventory = a.inventory.filter((i) => i.uid !== 'u-venda'); a.kafra += valor; });
+r = await api('PUT', '/api/save', { rev, doc }, comSessao(t3)); rev = r.body.rev;
+assert.equal(r.body.doc, undefined); // nada a corrigir
+// Kafra inventado: sobe sem vender nada -> volta ao valor anterior
+doc = comConta(doc, (a) => { a.kafra += 99999; });
+r = await api('PUT', '/api/save', { rev, doc }, comSessao(t3)); rev = r.body.rev;
+assert.equal(acc(r.body.doc).kafra, k0 + valor);
+doc = r.body.doc;
+// nivel acima do maximo e corrigido; cosmetico exclusivo sem compra e retirado
+await api('PUT', '/admin/api/loja', { moeda: 'brl', itens: [{ id: 'chapeu', nome: 'Chapéu', preco: 500, exclusivo: true, entrega: { cosmetics: [5453] } }] }, { authorization: adminAuth });
+doc = { ...doc, 'characters.v1': JSON.stringify([{ id: 'z', name: 'Zed', job: 'knight', level: 500, jobLevel: 90, look: {} }]), 'cosmetics.v1': JSON.stringify({ owned: [5451, 5453], worn: { head_top: 5453 } }) };
+r = await api('PUT', '/api/save', { rev, doc }, comSessao(t3)); rev = r.body.rev;
+const ch = JSON.parse(r.body.doc['characters.v1'])[0], cs = JSON.parse(r.body.doc['cosmetics.v1']);
+assert.equal(ch.level, DADOS_JOGO.nivelMax); assert.equal(ch.jobLevel, DADOS_JOGO.nivelClasseMax);
+assert.deepEqual(cs.owned, [5451]); // 5451 veio pelo correio antes; 5453 e da loja e nao foi comprado assert.equal(cs.worn.head_top, undefined);
+// quem recebeu o exclusivo pelo correio fica com ele
+await api('POST', '/admin/api/carta', { para: id1, titulo: 'Chapéu', anexo: { cosmetics: [5453] } }, { authorization: adminAuth });
+const caixa = (await api('GET', '/api/mail', null, comSessao(t3))).body.mail.find((m) => m.attach?.cosmetics);
+r = await api('POST', '/api/op', { op: 'mail', id: caixa.id }, comSessao(t3)); rev = r.body.rev;
+r = await api('PUT', '/api/save', { rev, doc: r.body.doc }, comSessao(t3));
+assert.equal(r.body.doc, undefined); // agora o 5453 e dele
+// suspeitas aparecem no painel
+r = await api('GET', '/admin/api/suspeitos', null, { authorization: adminAuth });
+const sus = r.body.contas.find((c) => c.id === id1);
+assert.ok(sus && /kafra/.test(sus.tipos) && /cosmetico/.test(sus.tipos) && /nivel/.test(sus.tipos), JSON.stringify(r.body));
+assert.ok((await api('GET', `/admin/api/conta?id=${id1}`, null, { authorization: adminAuth })).body.suspeitas.length >= 3);
+await api('POST', '/admin/api/suspeitos/visto', { id: id1 }, { authorization: adminAuth });
+assert.equal((await api('GET', '/admin/api/suspeitos', null, { authorization: adminAuth })).body.contas.some((c) => c.id === id1), false);
 
 // painel e arquivos
 assert.equal((await fetch(base + '/admin')).status, 401);

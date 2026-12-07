@@ -481,6 +481,9 @@ function Ys(a = false, e = false) {
       if (y.doc) {
         Qo(t.id, y.rev, y.doc);
       }
+      if (y.pego) {
+        window.dispatchEvent(new Event("rs-trapaca"));
+      }
     })
     .catch((y) => {
       if (

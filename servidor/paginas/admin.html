@@ -41,7 +41,7 @@
   <body>
     <header>
       <h1>Rune Survivors · Admin</h1>
-      <button data-aba="resumo" class="on">Resumo</button><button data-aba="contas">Contas</button><button data-aba="correio">Correio</button>
+      <button data-aba="resumo" class="on">Resumo</button><button data-aba="contas">Contas</button><button data-aba="suspeitos">Suspeitos</button><button data-aba="correio">Correio</button>
       <button data-aba="loja">Loja</button><button data-aba="compras">Compras</button>
     </header>
     <main>
@@ -102,7 +102,7 @@
           api('GET', 'resumo').then(function (r) {
             $('#tela').innerHTML = '<section><h2>Agora</h2><div class="cards">' +
               '<div class="card">Contas<b>' + r.contas + '</b></div><div class="card">Online (5 min)<b>' + r.online + '</b></div>' +
-              '<div class="card">Jogaram hoje<b>' + r.hoje + '</b></div><div class="card">Contas novas hoje<b>' + r.novasHoje + '</b></div>' +
+              '<div class="card">Suspeitos para ver<b>' + r.suspeitos + '</b></div><div class="card">Jogaram hoje<b>' + r.hoje + '</b></div><div class="card">Contas novas hoje<b>' + r.novasHoje + '</b></div>' +
               r.vendas.map(function (v) { return '<div class="card">Vendas (' + esc(v.moeda.toUpperCase()) + ')<b>' + reais(v.total, v.moeda) + '</b><span class="muted">' + v.n + ' compras</span></div>'; }).join('') +
               '</div><p class="muted">Loja: ' + (r.lojaAtiva ? 'ligada' : 'DESLIGADA (falta STRIPE_CHAVE_SECRETA)') + ' · Webhook: ' + (r.webhook ? 'configurado' : 'FALTANDO (as compras não serão entregues)') + '</p></section>';
           }, function (e) { msg(e.message, true); });
@@ -120,6 +120,16 @@
           $('#buscar').onclick = buscar; $('#busca').onkeydown = function (e) { if (e.key === 'Enter') buscar(); };
           buscar();
         },
+        suspeitos: function () {
+          api('GET', 'suspeitos').then(function (r) {
+            $('#tela').innerHTML = '<section><h2>Contas com suspeitas</h2><p class="muted">O servidor confere cada save. O que é impossível (Kafra que não veio de venda, nível acima do máximo, cosmético da loja sem compra) ele já corrige sozinho. ' +
+              'O resto (muitos itens ou Relics de uma vez, níveis ou andares rápidos demais) só aparece aqui para você decidir. Clique numa conta para ver os detalhes.</p>' +
+              (r.contas.length ? '<table><tr><th>Conta</th><th>Avisos</th><th>Tipos</th><th>Último</th><th></th></tr>' + r.contas.map(function (c) {
+                return '<tr class="clic" data-id="' + c.id + '"><td>' + esc(c.name) + '</td><td>' + c.n + '</td><td>' + esc(c.tipos) + '</td><td>' + data(c.ultima) + '</td><td>' + (c.banned_until !== null ? '<span class="ban">bloqueada</span>' : '') + '</td></tr>';
+              }).join('') + '</table>' : '<p>Nenhuma suspeita nova.</p>') + '</section><div id="detalhe"></div>';
+            document.querySelectorAll('#tela [data-id]').forEach(function (tr) { tr.onclick = function () { detalhe(Number(tr.dataset.id)); }; });
+          });
+        },
         correio: function () {
           $('#tela').innerHTML = '<section>' + formCarta('todos', 'Carta para todas as contas') + '</section><section><h2>Últimas cartas</h2><div id="cartas"></div></section>';
           var listar = function () {
@@ -134,6 +144,7 @@
         loja: function () {
           api('GET', 'loja').then(function (r) {
             $('#tela').innerHTML = '<section><h2>Catálogo da loja</h2><p class="muted">"preco" é em centavos (490 = R$ 4,90). "entrega" usa os mesmos campos do anexo do correio: kafra, cosmetics, cards, ores, gear. ' +
+              'Com "exclusivo": true, o cosmético só fica no save de quem comprou ou ganhou pelo correio (o servidor tira de quem colocar na mão). Use só em cosméticos que não saem no jogo. ' +
               'Mudanças valem na hora; compras já feitas não mudam.</p><textarea id="cat" rows="24" spellcheck="false" style="font-family:monospace"></textarea><div class="linha"><button class="pri" id="salvar">Salvar catálogo</button></div></section>';
             $('#cat').value = JSON.stringify(r.catalogo, null, 2);
             $('#salvar').onclick = function () {
@@ -160,7 +171,10 @@
             '<h2 style="margin-top:14px">Bloqueio</h2><div class="linha">' + (ban ? '<button class="pri" id="desbanir">Desbloquear</button>' :
               '<input id="dias" type="number" min="0" placeholder="dias (vazio = para sempre)" /><input id="motivo" placeholder="motivo" style="flex:1" /><button class="perigo" id="banir">Bloquear</button>') + '</div>' +
             '<h2 style="margin-top:14px">Nova senha</h2><div class="linha"><input id="novaSenha" type="text" minlength="8" placeholder="mín. 8 caracteres" /><button id="trocarSenha">Trocar senha</button><span class="muted">desconecta a conta de todos os aparelhos</span></div>' +
-            '</section><section>' + formCarta(c.id, 'Carta / presente para ' + c.name) + '</section>' +
+            '</section>' + (r.suspeitas.length ? '<section><h2>Suspeitas</h2><table><tr><th>Quando</th><th>Tipo</th><th>O que aconteceu</th><th></th></tr>' + r.suspeitas.map(function (s) {
+              return '<tr' + (s.visto ? ' class="muted"' : '') + '><td>' + data(s.at) + '</td><td>' + esc(s.tipo) + '</td><td>' + esc(s.detalhe) + '</td><td>' + (s.corrigido ? 'corrigido' : '') + '</td></tr>';
+            }).join('') + '</table><div class="linha"><button id="visto">Marcar como visto</button></div></section>' : '') +
+            '<section>' + formCarta(c.id, 'Carta / presente para ' + c.name) + '</section>' +
             '<section><h2>Compras desta conta</h2>' + (r.compras.length ? '<table>' + r.compras.map(function (p) { return '<tr><td>' + data(p.at) + '</td><td>' + esc(p.name) + '</td><td>' + reais(p.amount, p.currency) + '</td><td>' + esc(p.status) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted">Nenhuma.</p>') + '</section>';
           var refaz = function () { detalhe(id); };
           if ($('#banir')) $('#banir').onclick = function () {
@@ -172,6 +186,7 @@
           $('#trocarSenha').onclick = function () {
             api('POST', 'senha', { id: id, senha: $('#novaSenha').value }).then(function () { msg('Senha trocada.'); $('#novaSenha').value = ''; }, function () { msg('A senha precisa de pelo menos 8 caracteres.', true); });
           };
+          if ($('#visto')) $('#visto').onclick = function () { api('POST', 'suspeitos/visto', { id: id }).then(function () { msg('Suspeitas marcadas como vistas.'); refaz(); }); };
           ligarCartas();
           $('#detalhe').scrollIntoView({ behavior: 'smooth' });
         }, function (e) { msg(e.message, true); });

@@ -548,4 +548,4 @@ function openArmory(a) {
   o();
 }
 
-export { KU, YA, openArmory };
+export { KU, Kd, Vd, YA, openArmory };
