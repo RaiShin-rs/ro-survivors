@@ -168,6 +168,7 @@
           $('#detalhe').innerHTML = '<section><h2>' + esc(c.name) + (ban ? ' <span class="ban">bloqueada' + (c.banned_until ? ' até ' + data(c.banned_until) : ' para sempre') + (c.ban_reason ? ' — ' + esc(c.ban_reason) : '') + '</span>' : '') + '</h2>' +
             '<p class="muted">Criada ' + data(c.created) + ' · último acesso ' + data(c.last_seen) + ' · save v' + r.rev + ' · ' + r.kafra + ' Puntos Kafra · ' + r.itens + ' itens</p>' +
             '<table><tr><th>Personagem</th><th>Classe</th><th>Nível</th><th>Torre</th></tr>' + r.personagens.map(function (p) { return '<tr><td>' + esc(p.nome) + '</td><td>' + esc(p.classe) + '</td><td>' + esc(p.nivel) + '</td><td>' + esc(p.torre) + '</td></tr>'; }).join('') + '</table>' +
+            '<h2 style="margin-top:14px">Nome dourado (GM)</h2><div class="linha"><span>' + (r.gm ? '<b style="color:#b8860b">Esta conta é GM: o nome aparece dourado.</b>' : 'Conta normal.') + '</span><button id="gm">' + (r.gm ? 'Tirar nome dourado' : 'Dar nome dourado') + '</button></div>' +
             '<h2 style="margin-top:14px">Bloqueio</h2><div class="linha">' + (ban ? '<button class="pri" id="desbanir">Desbloquear</button>' :
               '<input id="dias" type="number" min="0" placeholder="dias (vazio = para sempre)" /><input id="motivo" placeholder="motivo" style="flex:1" /><button class="perigo" id="banir">Bloquear</button>') + '</div>' +
             '<h2 style="margin-top:14px">Nova senha</h2><div class="linha"><input id="novaSenha" type="text" minlength="8" placeholder="mín. 8 caracteres" /><button id="trocarSenha">Trocar senha</button><span class="muted">desconecta a conta de todos os aparelhos</span></div>' +
@@ -182,6 +183,7 @@
             if (!confirm('Bloquear ' + c.name + (d ? ' por ' + d + ' dias' : ' para sempre') + '?')) return;
             api('POST', 'banir', { id: id, dias: d ? Number(d) : null, motivo: $('#motivo').value }).then(function () { msg('Conta bloqueada.'); refaz(); }, function (e) { msg(e.message, true); });
           };
+          $('#gm').onclick = function () { api('POST', 'gm', { id: id, ligar: !r.gm }).then(function () { msg(r.gm ? 'Nome dourado retirado.' : 'Nome dourado ligado. O jogador vê na próxima vez que abrir o jogo.'); refaz(); }); };
           if ($('#desbanir')) $('#desbanir').onclick = function () { api('POST', 'desbanir', { id: id }).then(function () { msg('Conta desbloqueada.'); refaz(); }); };
           $('#trocarSenha').onclick = function () {
             api('POST', 'senha', { id: id, senha: $('#novaSenha').value }).then(function () { msg('Senha trocada.'); $('#novaSenha').value = ''; }, function () { msg('A senha precisa de pelo menos 8 caracteres.', true); });

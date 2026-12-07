@@ -175,6 +175,16 @@ assert.ok((await api('GET', `/admin/api/conta?id=${id1}`, null, { authorization:
 await api('POST', '/admin/api/suspeitos/visto', { id: id1 }, { authorization: adminAuth });
 assert.equal((await api('GET', '/admin/api/suspeitos', null, { authorization: adminAuth })).body.contas.some((c) => c.id === id1), false);
 
+// conta GM: nome dourado no save e no ranking
+assert.equal((await api('GET', '/api/save', null, comSessao(t3))).body.gm, false);
+await api('POST', '/admin/api/gm', { id: id1, ligar: true }, { authorization: adminAuth });
+assert.equal((await api('GET', '/api/save', null, comSessao(t3))).body.gm, true);
+assert.equal((await api('GET', `/admin/api/conta?id=${id1}`, null, { authorization: adminAuth })).body.gm, true);
+r = await api('GET', '/api/ladder?season=all&job=all', null, comSessao(t3));
+assert.ok(r.body.rows.find((l) => l.mine)?.gm === true && r.body.rows.some((l) => !l.gm));
+await api('POST', '/admin/api/gm', { id: id1, ligar: false }, { authorization: adminAuth });
+assert.equal((await api('GET', '/api/save', null, comSessao(t3))).body.gm, false);
+
 // painel e arquivos
 assert.equal((await fetch(base + '/admin')).status, 401);
 assert.equal((await fetch(base + '/admin', { headers: { authorization: adminAuth } })).status, 200);

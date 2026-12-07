@@ -649,7 +649,7 @@ function openEndlessTowerNpc(a, e) {
           ),
         ],
         R = (U) =>
-          `<div class="tk-lrow${U.rank <= 3 ? ` top top${U.rank}` : ""}${U.mine ? " mine" : ""}"><u>${U.rank <= 3 ? "★".repeat(4 - U.rank) : ""}</u><b>${U.rank}</b><span>${escapeHtml(U.name)}</span><small>${M(U.job)}</small><em>${U.score.toLocaleString()}</em><i>${translate("Piso {n}", { n: U.wave })}</i></div>`,
+          `<div class="tk-lrow${U.rank <= 3 ? ` top top${U.rank}` : ""}${U.mine ? " mine" : ""}"><u>${U.rank <= 3 ? "★".repeat(4 - U.rank) : ""}</u><b>${U.rank}</b><span${U.gm ? ' class="rs-nome-gm"' : ""}>${escapeHtml(U.name)}</span><small>${M(U.job)}</small><em>${U.score.toLocaleString()}</em><i>${translate("Piso {n}", { n: U.wave })}</i></div>`,
         B = v.me.filter((U) => !v.rows.some((row) => row.rank === U.rank));
       byId("tk-detail").innerHTML = `<div class="tk-lhead"><b>${N(b)}</b><small>${k(v.season)}</small></div>
       <div class="tk-ljobs">${D.map((U) => `<button class="tk-ljob${U === b ? " active" : ""}" data-ljob="${U}" title="${escapeHtml(N(U))}"><img src="${j(U)}" alt=""></button>`).join("")}</div>

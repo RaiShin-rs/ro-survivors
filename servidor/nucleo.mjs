@@ -158,6 +158,8 @@ function criarNucleo({ db, cfg, paginas = {} }) {
     const c = await db.get("SELECT valor FROM config WHERE chave = 'loja'");
     try { const v = c ? JSON.parse(c.valor) : LOJA_EXEMPLO; return Array.isArray(v.itens) ? v : { moeda: 'brl', itens: [] }; } catch { return { moeda: 'brl', itens: [] }; }
   }
+  // contas GM (nome dourado): lista de ids guardada no config, mexida pelo painel Admin
+  const gms = async () => { const c = await db.get("SELECT valor FROM config WHERE chave = 'gm'"); try { return new Set(c ? JSON.parse(c.valor) : []); } catch { return new Set(); } };
   const exclusivos = async () => new Set((await catalogo()).itens.filter((i) => i.exclusivo).flatMap((i) => limparAnexo(i.entrega)?.cosmetics ?? []));
   async function enviarCarta(userId, kind, title, body, attach) {
     const r = await db.run('INSERT INTO mail (user_id, kind, title, body, attach, at) VALUES (?, ?, ?, ?, ?, ?)',
@@ -259,7 +261,7 @@ function criarNucleo({ db, cfg, paginas = {} }) {
     'POST questions/decline': async (req) => { const u = await usuarioDaSessao(req); await db.run("UPDATE users SET recovery = 'declined' WHERE id = ? AND recovery IS NULL", u.id); return { ok: true }; },
     'GET save': async (req) => {
       const u = await usuarioDaSessao(req), s = await lerSave(u.id);
-      return { rev: s.rev, doc: s.doc, name: u.name, recovery: u.recovery ?? null, pending: [] };
+      return { rev: s.rev, doc: s.doc, name: u.name, recovery: u.recovery ?? null, pending: [], gm: (await gms()).has(u.id) };
     },
     'PUT save': async (req, b) => {
       const u = await usuarioDaSessao(req);
@@ -332,14 +334,14 @@ function criarNucleo({ db, cfg, paginas = {} }) {
       const u = await usuarioDaSessao(req, false), job = url.searchParams.get('job') ?? 'all';
       const filtro = job === 'all' ? '' : 'AND t.job = ?', p = job === 'all' ? [] : [job];
       const sql = `SELECT t.user_id, t.name, t.job, t.andar FROM torre t JOIN users us ON us.id = t.user_id WHERE us.banned_until IS NULL ${filtro} ORDER BY t.andar DESC, t.name`;
-      const topo = await db.all(`${sql} LIMIT 100`, ...p);
-      const linha = (l, i) => ({ rank: i + 1, name: l.name, job: l.job, score: l.andar, wave: l.andar, mine: !!u && l.user_id === u.id });
+      const topo = await db.all(`${sql} LIMIT 100`, ...p), gm = await gms();
+      const linha = (l, i) => ({ rank: i + 1, name: l.name, job: l.job, score: l.andar, wave: l.andar, mine: !!u && l.user_id === u.id, gm: gm.has(l.user_id) });
       let me = [];
       if (u) {
         const meus = await db.all(`SELECT name, job, andar FROM torre t WHERE user_id = ? ${filtro.replace('AND t.job', 'AND job')}`, u.id, ...p);
         me = await Promise.all(meus.map(async (l) => {
           const acima = (await db.get(`SELECT COUNT(*) n FROM torre t JOIN users us ON us.id = t.user_id WHERE us.banned_until IS NULL ${filtro} AND t.andar > ?`, ...p, l.andar)).n;
-          return { rank: acima + 1, name: l.name, job: l.job, score: l.andar, wave: l.andar, mine: true };
+          return { rank: acima + 1, name: l.name, job: l.job, score: l.andar, wave: l.andar, mine: true, gm: gm.has(u.id) };
         }));
       }
       return { season: 'all', rows: topo.map(linha), me };
@@ -408,7 +410,7 @@ function criarNucleo({ db, cfg, paginas = {} }) {
       const s = await lerSave(u.id);
       const chars = lerParte(s.doc, 'characters.v1', []), conta = lerParte(s.doc, 'account.v1', {});
       return {
-        conta: u, rev: s.rev,
+        conta: u, rev: s.rev, gm: (await gms()).has(u.id),
         suspeitas: await db.all('SELECT at, tipo, detalhe, corrigido, visto FROM suspeitas WHERE user_id = ? ORDER BY at DESC LIMIT 100', u.id),
         personagens: Array.isArray(chars) ? chars.map((c) => ({ nome: c.name, classe: c.job, nivel: c.level ?? null, torre: c?.endless?.best ?? 0 })) : [],
         kafra: conta?.kafra ?? 0, itens: conta?.inventory?.length ?? 0,
@@ -419,6 +421,13 @@ function criarNucleo({ db, cfg, paginas = {} }) {
       const dias = Number(b.dias);
       const ate = b.dias === null || b.dias === 0 || !Number.isFinite(dias) ? 0 : agora() + dias * 864e5;
       await db.batch([['UPDATE users SET banned_until = ?, ban_reason = ? WHERE id = ?', [ate, String(b.motivo ?? ''), Number(b.id)]], ['DELETE FROM sessions WHERE user_id = ?', [Number(b.id)]]]);
+      return { ok: true };
+    },
+    'POST gm': async (req, b) => {
+      const ids = await gms(), id = Number(b.id);
+      if (!(await db.get('SELECT 1 FROM users WHERE id = ?', id))) falha(404, 'missing');
+      if (b.ligar) ids.add(id); else ids.delete(id);
+      await db.run("INSERT INTO config (chave, valor) VALUES ('gm', ?) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor", JSON.stringify([...ids]));
       return { ok: true };
     },
     'POST desbanir': async (req, b) => { await db.run('UPDATE users SET banned_until = NULL, ban_reason = NULL WHERE id = ?', Number(b.id)); return { ok: true }; },

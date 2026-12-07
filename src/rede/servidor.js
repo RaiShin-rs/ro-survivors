@@ -256,6 +256,7 @@ function yf(a) {
   }
   session = a;
   ni = null;
+  document.documentElement.classList.toggle("rs-gm", !!a.gm); // conta GM (do dono do jogo): nome dourado
   Gc(a.guest ? GUEST_SESSION_KEY : SESSION_KEY, JSON.stringify(a));
   setAccountKeyPrefix(a.id);
   Sg(a.id);
@@ -357,8 +358,8 @@ async function syncFromServer() {
     if (e.recovery !== undefined) {
       Yi = e.recovery;
     }
-    if (e.name !== a.name && !a.guest) {
-      yf({ ...a, name: e.name });
+    if ((e.name !== a.name || !!e.gm !== !!a.gm) && !a.guest) {
+      yf({ ...a, name: e.name, gm: !!e.gm });
     }
     if (e.rev !== syncState(a.id).rev || !exportSyncedDocs()["account.v1"]) {
       Qo(a.id, e.rev, e.doc);
