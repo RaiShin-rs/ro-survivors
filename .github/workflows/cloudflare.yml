@@ -1,0 +1,45 @@
+# Coloca o jogo no Cloudflare Pages a cada envio para o main (so os arquivos que mudaram sobem de verdade).
+# As imagens e sons vem do branch "assets". Precisa do segredo CLOUDFLARE_API_TOKEN (Settings > Secrets and
+# variables > Actions), um token do Cloudflare com a permissao "Account > Cloudflare Pages > Edit".
+# Enquanto o servidor do jogo (VPS) nao existir, sobe a versao sem servidor: sem login e sem painel Admin.
+name: cloudflare
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['android/**', 'docs/**', '**.md']
+  workflow_dispatch:
+concurrency: cloudflare
+env:
+  CONTA: 76d6ccdf902f497cb2351105ea90999d
+  PROJETO: rune-survivors
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tem o token?
+        id: cfg
+        env: { T: '${{ secrets.CLOUDFLARE_API_TOKEN }}' }
+        run: |
+          if [ -n "$T" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Cloudflare desligado (falta o segredo CLOUDFLARE_API_TOKEN)"; fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ok
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ok
+        with: { ref: assets, path: assets }
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ok
+        with: { node-version: 24 }
+      - name: Compilar
+        if: steps.cfg.outputs.ok
+        run: |
+          rm -rf assets/.git assets/LEIA-ME.md
+          npm install --no-audit --no-fund
+          npm run build:offline
+      - name: Enviar para o Cloudflare
+        if: steps.cfg.outputs.ok
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CONTA }}
+        run: |
+          npx --yes wrangler@4 pages project create "$PROJETO" --production-branch main 2>/dev/null || true
+          npx --yes wrangler@4 pages deploy dist-offline --project-name "$PROJETO" --branch main --commit-dirty=true
