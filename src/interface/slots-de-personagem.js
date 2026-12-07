@@ -25,7 +25,7 @@ import { PY } from "../config/preferencias.js";
 import { assets } from "../motor/recursos.js";
 import { aX, translate } from "../i18n/traducao.js";
 import { isTouchDevice } from "../motor/controle-por-toque.js";
-import { BASE_JOBS, SECOND_JOBS, jobInfo, jobName } from "../dados/classes.js";
+import { BASE_JOBS, jobInfo, jobName } from "../dados/classes.js";
 import { LX, isDevMode } from "../dados/fases-e-save.js";
 import { _1_2 as _1, lV, nJ, oJ, pw_2 as pw, sJ, tJ } from "../motor/png.js";
 import { iJ, rJ } from "../motor/sprite-de-personagem.js";
@@ -379,7 +379,7 @@ const Nd = [
 ];
 function aG(a, e) {
   const t = { gender: "m", hair: 1, hairColor: 0, cloth: 0 },
-    s = isDevMode() ? [...BASE_JOBS, ...SECOND_JOBS] : BASE_JOBS;
+    s = BASE_JOBS; // so as primeiras classes: a segunda vem pela quest (Covil dos Orcs)
   let n = s[0].id,
     o = 0,
     i = 0,
