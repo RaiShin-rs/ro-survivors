@@ -519,8 +519,12 @@ function servirArquivo(req, res, arquivo) {
   const ext = path.extname(arquivo).toLowerCase();
   const cab = {
     'content-type': MIME[ext] ?? 'application/octet-stream', 'accept-ranges': 'bytes', 'x-content-type-options': 'nosniff',
-    'cache-control': ext === '.html' || ext === '.json' ? 'no-cache' : 'public, max-age=86400',
+    // codigo e paginas: o navegador sempre pergunta se mudou (atualizacao chega na hora); imagens e sons: 1 dia
+    'cache-control': ['.html', '.json', '.js', '.mjs', '.css'].includes(ext) ? 'no-cache' : 'public, max-age=86400',
+    'last-modified': st.mtime.toUTCString(),
   };
+  const desde = Date.parse(String(req.headers['if-modified-since'] ?? ''));
+  if (desde && Math.floor(st.mtimeMs / 1000) <= Math.floor(desde / 1000)) { res.writeHead(304, cab); return res.end(); }
   const faixa = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
   if (faixa && (faixa[1] || faixa[2])) {
     const ini = faixa[1] ? Number(faixa[1]) : Math.max(0, st.size - Number(faixa[2]));
