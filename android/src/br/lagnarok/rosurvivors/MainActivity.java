@@ -7,14 +7,17 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -22,11 +25,19 @@ import java.util.Map;
  * O jogo inteiro roda num WebView. Os arquivos ficam dentro do APK (assets/www) e sao entregues
  * como se viessem de https://appassets.androidplatform.net (endereco reservado para isso pelo Android),
  * entao nao precisa de servidor nem de internet. O save fica guardado no proprio app.
+ *
+ * Se o APK tiver o endereco do site (assets/www/site.txt), o app abre o jogo online: o codigo vem do servidor
+ * (toda atualizacao do site chega sozinha) e as imagens e sons continuam saindo do proprio APK. Sem internet,
+ * ou com um WebView velho demais, ele abre a copia offline de dentro do APK.
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     static final int MAX_TRECHO = 8 * 1024 * 1024;
+    static final int CHROME_MINIMO = 111; // abaixo disso (dvh, color-mix) o site nao roda bem; fica a copia offline com os ajustes
+    static final String LOCAL = "https://" + HOST + "/index.html";
     WebView web;
+    String siteHost = null;
+    boolean caiuParaOffline = false;
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -43,7 +54,34 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Cliente());
         setContentView(web);
         telaCheia();
-        if (estado == null || web.restoreState(estado) == null) web.loadUrl("https://" + HOST + "/index.html");
+        String site = lerSite();
+        if (!site.isEmpty() && versaoChrome(s.getUserAgentString()) >= CHROME_MINIMO) siteHost = Uri.parse(site).getHost();
+        if (estado == null || web.restoreState(estado) == null) web.loadUrl(siteHost != null ? site : LOCAL);
+    }
+
+    String lerSite() {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(getAssets().open("www/site.txt"), "UTF-8"))) {
+            String l = r.readLine();
+            return l == null ? "" : l.trim();
+        } catch (IOException e) {
+            return "";
+        }
+    }
+
+    static int versaoChrome(String ua) {
+        int i = ua == null ? -1 : ua.indexOf("Chrome/");
+        if (i < 0) return 0;
+        int f = i + 7;
+        while (f < ua.length() && Character.isDigit(ua.charAt(f))) f++;
+        try { return Integer.parseInt(ua.substring(i + 7, f)); } catch (NumberFormatException e) { return 0; }
+    }
+
+    // sem internet ou servidor fora do ar: abre a copia offline (uma vez so, para nao ficar em loop)
+    void cairParaOffline() {
+        if (caiuParaOffline) return;
+        caiuParaOffline = true;
+        siteHost = null;
+        web.loadUrl(LOCAL);
     }
 
     @Override
@@ -121,8 +159,19 @@ public class MainActivity extends Activity {
             return abrirFora(Uri.parse(url));
         }
 
+        @Override
+        public void onReceivedError(WebView v, WebResourceRequest pedido, WebResourceError erro) {
+            if (pedido.isForMainFrame() && siteHost != null && siteHost.equals(pedido.getUrl().getHost())) cairParaOffline();
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void onReceivedError(WebView v, int codigo, String descricao, String url) { // Android 5
+            if (siteHost != null && url != null && siteHost.equals(Uri.parse(url).getHost())) cairParaOffline();
+        }
+
         boolean abrirFora(Uri url) {
-            if (HOST.equals(url.getHost())) return false;
+            if (HOST.equals(url.getHost()) || (siteHost != null && siteHost.equals(url.getHost()))) return false;
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, url)); // Discord, wiki etc. abrem no navegador
             } catch (Exception e) {
@@ -134,10 +183,27 @@ public class MainActivity extends Activity {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest pedido) {
             Uri url = pedido.getUrl();
-            if (!HOST.equals(url.getHost())) return null;
             String p = url.getPath();
+            // jogo online: imagens e sons saem do APK quando existem nele (rapido e sem gastar internet)
+            if (siteHost != null && siteHost.equals(url.getHost())) {
+                if (p == null || !p.startsWith("/assets/") || !existe("www" + p)) return null;
+                return servir("www" + p, p, pedido);
+            }
+            if (!HOST.equals(url.getHost())) return null;
             if (p == null || p.isEmpty() || p.endsWith("/")) p = (p == null ? "" : p) + "index.html";
-            String arquivo = "www" + p;
+            return servir("www" + p, p, pedido);
+        }
+
+        boolean existe(String arquivo) {
+            try {
+                getAssets().open(arquivo).close();
+                return true;
+            } catch (IOException e) {
+                return false;
+            }
+        }
+
+        WebResourceResponse servir(String arquivo, String p, WebResourceRequest pedido) {
             String mime = tipo(p);
             String cod = mime.startsWith("text/") || mime.endsWith("json") || mime.endsWith("+xml") ? "utf-8" : null;
             Map<String, String> cab = new HashMap<>();
