@@ -1918,7 +1918,7 @@ const oN = {
   "Cabeza (medio)": "頭部（中）",
   "Cabeza (abajo)": "頭部（下）",
   Instalar: "安裝",
-  "Instalar RO Survivors": "安裝 RO Survivors",
+  "Instalar Rune Survivors": "安裝 Rune Survivors",
   "En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.":
     "在 Safari 中點擊<b>分享</b>，再點<b>加入主畫面</b>。遊戲會像 App 一樣全螢幕開啟。",
   Entendido: "知道了",
@@ -3955,8 +3955,8 @@ const oN = {
   "Ahora hace falta una cuenta": "現在需要帳號",
   "Ya no se puede jugar como invitado. Crea tu cuenta, gratis y sin email, y todo el progreso de tu cuenta de invitado se traspasará a la nueva cuenta: personajes, equipo, cartas y Puntos Kafra.":
     "已無法再以訪客身分遊玩。建立你的帳號（免費、不需要電子郵件），你訪客帳號的所有進度都會轉移到新帳號：角色、裝備、卡片與卡普拉點數。",
-  "Para jugar a RO Survivors hace falta una cuenta. Es gratis y no pide email.":
-    "遊玩 RO Survivors 需要帳號。免費，而且不需要電子郵件。",
+  "Para jugar a Rune Survivors hace falta una cuenta. Es gratis y no pide email.":
+    "遊玩 Rune Survivors 需要帳號。免費，而且不需要電子郵件。",
   "Crear mi cuenta": "建立我的帳號",
   "Ya tengo cuenta": "我已有帳號",
   "Sin identificar: sus propiedades se revelan al terminar": "未鑑定：完成後才會顯示屬性",
@@ -4056,8 +4056,8 @@ const oN = {
   "Daño del Acolyte: INT camino de Priest, STR camino de Monk.":
     "服事的傷害：往神官走用 INT，往武僧走用 STR。",
   "Actualizando… {p}%": "更新中… {p}%",
-  "RO Survivors es un fan game no oficial y gratuito, sin anuncios ni compras.":
-    "RO Survivors 是非官方的免費同人遊戲，無廣告也無內購。",
+  "Rune Survivors es un fan game no oficial y gratuito, sin anuncios ni compras.":
+    "Rune Survivors 是非官方的免費同人遊戲，無廣告也無內購。",
   Denunciar: "檢舉",
   "Insultos o acoso": "辱罵或騷擾",
   "Venta por dinero real (RMT)": "現金交易（RMT）",
@@ -4153,8 +4153,8 @@ const oN = {
   "Silenciado por spam: podrás volver a escribir en {n} min.": "因洗頻被禁言：{n} 分鐘後才能再發言。",
   "Escribes demasiado rápido: espera {n} s.": "你打字太快了：請等待 {n} 秒。",
   Aviso: "通知",
-  "Aviso del equipo de RO Survivors": "RO Survivors 團隊通知",
-  "Advertencia del equipo de RO Survivors: {reason}": "RO Survivors 團隊警告：{reason}",
+  "Aviso del equipo de Rune Survivors": "Rune Survivors 團隊通知",
+  "Advertencia del equipo de Rune Survivors: {reason}": "Rune Survivors 團隊警告：{reason}",
   "Te hemos silenciado en el chat hasta el {date}. Motivo: {reason}": "你已被禁言至 {date}。原因：{reason}",
   "Te hemos silenciado en el chat para siempre. Motivo: {reason}": "你已被永久禁言。原因：{reason}",
   "Hemos quitado 1 pieza de tu cuenta. Motivo: {reason}": "我們已從你的帳號移除 1 件物品。原因：{reason}",
@@ -5866,7 +5866,7 @@ const oN = {
   "Recogido: {what}. Ya está en tu cuenta.": "已領取：{what}。已放入你的帳號。",
   "No se ha podido abrir el buzón. Comprueba la conexión.": "無法開啟信箱，請檢查連線。",
   "No tienes cartas.": "你沒有信件。",
-  "Del equipo de RO Survivors": "來自 RO Survivors 團隊",
+  "Del equipo de Rune Survivors": "來自 Rune Survivors 團隊",
   "Aquí llegan los avisos y regalos del equipo del juego, y lo que recuperemos de tu cuenta.":
     "遊戲團隊的通知與禮物會送到這裡，我們為你的帳號找回的物品也是。",
   "¿Tirar la carta «{title}»?": "要丟掉信件「{title}」嗎？",

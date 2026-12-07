@@ -130,7 +130,7 @@ function C9(a) {
         });
       const u = c.find((b) => b.id === t);
       byId_6("mb-read").innerHTML = u
-        ? `<div class="mb-title">${escapeHtml(tm(u.title))}</div><div class="mb-meta">${translate("Del equipo de RO Survivors")} · ${R$(u.at)}</div><div class="mb-body">${escapeHtml(tm(u.body))}</div>${$9(u)}`
+        ? `<div class="mb-title">${escapeHtml(tm(u.title))}</div><div class="mb-meta">${translate("Del equipo de Rune Survivors")} · ${R$(u.at)}</div><div class="mb-body">${escapeHtml(tm(u.body))}</div>${$9(u)}`
         : `<span class="muted">${translate("Aquí llegan los avisos y regalos del equipo del juego, y lo que recuperemos de tu cuenta.")}</span>`;
       if (
         ((y = (g = u == null ? undefined : u.attach) == null ? undefined : g.gear) != null && y.length) ||

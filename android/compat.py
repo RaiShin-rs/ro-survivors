@@ -20,7 +20,7 @@ if (!window.structuredClone) window.structuredClone = function (v) { return v ==
   if (ok) return;
   document.addEventListener('DOMContentLoaded', function () {
     document.body.innerHTML = '<div style="font:16px sans-serif;padding:24px;color:#fff;background:#223;min-height:100vh;box-sizing:border-box">' +
-      '<h2>RO Survivors</h2><p>O navegador interno deste celular (Android System WebView) &eacute; antigo demais para o jogo. ' +
+      '<h2>Rune Survivors</h2><p>O navegador interno deste celular (Android System WebView) &eacute; antigo demais para o jogo. ' +
       'Atualize o <b>Android System WebView</b> e o <b>Google Chrome</b> na Play Store e abra o jogo de novo. ' +
       'Se j&aacute; estiverem atualizados, este celular n&atilde;o consegue rodar o jogo.</p><hr>' +
       '<p>This phone&#39;s built-in browser (Android System WebView) is too old for the game. Update <b>Android System WebView</b> ' +

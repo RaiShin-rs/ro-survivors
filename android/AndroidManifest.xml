@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.lagnarok.rosurvivors">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="RO Survivors"
+        android:label="Rune Survivors"
         android:icon="@drawable/icone"
         android:hardwareAccelerated="true"
         android:largeHeap="true">

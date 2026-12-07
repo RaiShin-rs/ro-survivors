@@ -1,4 +1,4 @@
-// Painel admin da copia offline do RO Survivors (so no "RO Survivors - Admin.exe").
+// Painel admin da copia offline do Rune Survivors (so no "Rune Survivors - Admin.exe").
 // As mudancas ficam pendentes e entram ANTES do jogo carregar (na recarga), entao o jogo nunca as sobrescreve.
 (function () {
   'use strict';
@@ -400,7 +400,7 @@
     var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(dumpTudo())], { type: 'application/json' }));
-    a.download = 'ro-survivors-save-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.json';
+    a.download = 'rune-survivors-save-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
     msg('Save exportado: ' + a.download);

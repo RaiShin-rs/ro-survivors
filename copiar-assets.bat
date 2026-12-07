@@ -1,6 +1,6 @@
 @echo off
 rem Copia a pasta assets (imagens e sons) de um jogo que voce ja tem para este projeto.
-rem Uso: arraste a pasta do jogo (RO Survivors (Admin) ou a pasta jogo dentro dela) em cima deste arquivo.
+rem Uso: arraste a pasta do jogo (Rune Survivors (Admin) ou a pasta jogo dentro dela) em cima deste arquivo.
 setlocal
 set "ORIGEM=%~1"
 if "%ORIGEM%"=="" set /p "ORIGEM=Arraste aqui a pasta do jogo e aperte Enter: "

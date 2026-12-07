@@ -1967,7 +1967,7 @@ const aN = {
   "Cabeza (medio)": "頭（中段）",
   "Cabeza (abajo)": "頭（下段）",
   Instalar: "インストール",
-  "Instalar RO Survivors": "RO Survivorsをインストール",
+  "Instalar Rune Survivors": "Rune Survivorsをインストール",
   "En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.":
     "Safariで<b>共有</b>をタップし、<b>ホーム画面に追加</b>を選んでください。ゲームがアプリのように全画面で開きます。",
   Entendido: "了解",
@@ -4072,8 +4072,8 @@ const aN = {
   "Ahora hace falta una cuenta": "アカウントが必要になりました",
   "Ya no se puede jugar como invitado. Crea tu cuenta, gratis y sin email, y todo el progreso de tu cuenta de invitado se traspasará a la nueva cuenta: personajes, equipo, cartas y Puntos Kafra.":
     "ゲストでのプレイは終了しました。メールアドレス不要・無料でアカウントを作成すると、ゲストの進行状況はすべて新しいアカウントに引き継がれます：キャラクター、装備、カード、カプラポイント。",
-  "Para jugar a RO Survivors hace falta una cuenta. Es gratis y no pide email.":
-    "RO Survivors をプレイするにはアカウントが必要です。無料で、メールアドレスも不要です。",
+  "Para jugar a Rune Survivors hace falta una cuenta. Es gratis y no pide email.":
+    "Rune Survivors をプレイするにはアカウントが必要です。無料で、メールアドレスも不要です。",
   "Crear mi cuenta": "アカウントを作成",
   "Ya tengo cuenta": "アカウントを持っている",
   "Sin identificar: sus propiedades se revelan al terminar": "未鑑定：終了時に性能が判明します",
@@ -4181,8 +4181,8 @@ const aN = {
   "Daño del Acolyte: INT camino de Priest, STR camino de Monk.":
     "アコライトのダメージ：プリースト系ならINT、モンク系ならSTR。",
   "Actualizando… {p}%": "更新中… {p}%",
-  "RO Survivors es un fan game no oficial y gratuito, sin anuncios ni compras.":
-    "RO Survivors は非公式の無料ファンゲームで、広告も課金もありません。",
+  "Rune Survivors es un fan game no oficial y gratuito, sin anuncios ni compras.":
+    "Rune Survivors は非公式の無料ファンゲームで、広告も課金もありません。",
   Denunciar: "通報",
   "Insultos o acoso": "暴言・嫌がらせ",
   "Venta por dinero real (RMT)": "リアルマネー取引（RMT）",
@@ -4282,8 +4282,8 @@ const aN = {
     "スパムのためチャット禁止中：{n}分後に再び書き込めます。",
   "Escribes demasiado rápido: espera {n} s.": "入力が速すぎます：{n}秒お待ちください。",
   Aviso: "お知らせ",
-  "Aviso del equipo de RO Survivors": "RO Survivors 運営チームからのお知らせ",
-  "Advertencia del equipo de RO Survivors: {reason}": "RO Survivors 運営チームからの警告：{reason}",
+  "Aviso del equipo de Rune Survivors": "Rune Survivors 運営チームからのお知らせ",
+  "Advertencia del equipo de Rune Survivors: {reason}": "Rune Survivors 運営チームからの警告：{reason}",
   "Te hemos silenciado en el chat hasta el {date}. Motivo: {reason}":
     "{date}までチャットが禁止されました。理由：{reason}",
   "Te hemos silenciado en el chat para siempre. Motivo: {reason}":
@@ -6018,7 +6018,7 @@ const aN = {
   "No se ha podido abrir el buzón. Comprueba la conexión.":
     "郵便受けを開けませんでした。接続を確認してください。",
   "No tienes cartas.": "手紙はありません。",
-  "Del equipo de RO Survivors": "RO Survivors運営チームより",
+  "Del equipo de Rune Survivors": "Rune Survivors運営チームより",
   "Aquí llegan los avisos y regalos del equipo del juego, y lo que recuperemos de tu cuenta.":
     "運営チームからのお知らせやプレゼント、アカウントの復旧分がここに届きます。",
   "¿Tirar la carta «{title}»?": "手紙「{title}」を捨てますか？",

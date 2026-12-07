@@ -2,7 +2,7 @@
   "name": "ro-survivors-codigo-fonte",
   "private": true,
   "version": "1.0.0",
-  "description": "RO Survivors",
+  "description": "Rune Survivors",
   "type": "module",
   "scripts": {
     "jogar": "node ferramentas/servir.mjs",

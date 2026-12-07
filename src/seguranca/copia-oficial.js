@@ -121,10 +121,10 @@ function isOfficialHost() {
   return uy;
 }
 function showUnofficialCopyScreen() {
-  document.title = "RO Survivors";
+  document.title = "Rune Survivors";
   document.body.className = "";
   document.body.innerHTML =
-    '<div style="min-height:100vh;display:grid;place-items:center;background:#eef3fb;font:600 16px/1.6 system-ui,sans-serif;color:#2b3a55;text-align:center;padding:16px"><div style="max-width:520px;background:#fff;border:1px solid #c9d6ea;border-radius:14px;padding:28px 24px"><h1 style="margin:0 0 8px;color:#3b6cb7">RO Survivors</h1><p>Esta es una copia no oficial. El juego oficial está en ro-survivors.com.</p><p>This is an unofficial copy. The official game is at ro-survivors.com.</p><p>這是非官方的複製版本。官方遊戲在 ro-survivors.com。</p><a href="https://ro-survivors.com/" style="display:inline-block;margin-top:12px;padding:12px 22px;border-radius:10px;background:#4a86d9;color:#fff;text-decoration:none">ro-survivors.com</a></div></div>';
+    '<div style="min-height:100vh;display:grid;place-items:center;background:#eef3fb;font:600 16px/1.6 system-ui,sans-serif;color:#2b3a55;text-align:center;padding:16px"><div style="max-width:520px;background:#fff;border:1px solid #c9d6ea;border-radius:14px;padding:28px 24px"><h1 style="margin:0 0 8px;color:#3b6cb7">Rune Survivors</h1><p>Esta es una copia no oficial. El juego oficial está en ro-survivors.com.</p><p>This is an unofficial copy. The official game is at ro-survivors.com.</p><p>這是非官方的複製版本。官方遊戲在 ro-survivors.com。</p><a href="https://ro-survivors.com/" style="display:inline-block;margin-top:12px;padding:12px 22px;border-radius:10px;background:#4a86d9;color:#fff;text-decoration:none">ro-survivors.com</a></div></div>';
 }
 let mw = Date.now();
 function T5() {

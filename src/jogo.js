@@ -526,7 +526,7 @@ function maybeShowLogin() {
   const a = sT();
   npcDialog(
     translate("Ahora hace falta una cuenta"),
-    `<p>${a ? translate("Ya no se puede jugar como invitado. Crea tu cuenta, gratis y sin email, y todo el progreso de tu cuenta de invitado se traspasará a la nueva cuenta: personajes, equipo, cartas y Puntos Kafra.") : translate("Para jugar a RO Survivors hace falta una cuenta. Es gratis y no pide email.")}</p>`,
+    `<p>${a ? translate("Ya no se puede jugar como invitado. Crea tu cuenta, gratis y sin email, y todo el progreso de tu cuenta de invitado se traspasará a la nueva cuenta: personajes, equipo, cartas y Puntos Kafra.") : translate("Para jugar a Rune Survivors hace falta una cuenta. Es gratis y no pide email.")}</p>`,
     a
       ? [{ label: translate("Crear mi cuenta"), primary: true, run: () => loader.welcome("register") }]
       : [
@@ -2539,7 +2539,7 @@ async function sW(a) {
     };
   await n();
   Ko = new o9(t, () => game, n, o);
-  document.title = `Demo #${t.id} · RO Survivors`;
+  document.title = `Demo #${t.id} · Rune Survivors`;
   window.addEventListener("pointerdown", () => audio.unlock(), { once: true });
 }
 function Rm(a) {

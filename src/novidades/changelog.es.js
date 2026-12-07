@@ -1,6 +1,6 @@
 const g3 = `# Changelog
 
-Lo que va cambiando en RO Survivors. Los jugadores lo ven en el juego (botón «Novedades» de la portada, una pestaña
+Lo que va cambiando en Rune Survivors. Los jugadores lo ven en el juego (botón «Novedades» de la portada, una pestaña
 por publicación), así que solo van cosas del juego en sí (clases, skills, stages, jefes, equipo, equilibrio, sistemas,
 arreglos) contadas para quien juega; nada de cambios internos ni de la web. La versión en inglés está en
 CHANGELOG.en.md (mismas secciones).
@@ -946,7 +946,7 @@ Llega la Endless Tower, el Bibliotecario con la wiki del juego, mucho equilibrio
 - [Nuevo] El Bibliotecario, al suroeste de la plaza de Prontera, junto a la estilista, es la wiki del juego: explica por secciones las stats, cómo escalan el ATK y el MATK, los valores decrecientes y sus topes, la defensa y los estados, las skills de todos los jobs, la partida (élites, hordas, cofres, dificultad), el equipo y el refine, los stages, los pets y más. Tiene buscador, calculadoras de stats, de golpe y de daño recibido, y gráficas que usan las mismas fórmulas que el juego. Con el mando, la cruceta recorre las secciones, A entra en ellas y B vuelve.
 - [Nuevo] En la portada, el botón «Talentos» abre una página con los árboles de talentos de todas las clases: los de los 1st jobs y los de los 2nd jobs, que aún están en desarrollo y pueden cambiar.
 - [Mejora] Flecha ígnea tiene un impacto nuevo: el suelo se chamusca con grietas de brasa y un aro de fuego que se abre hasta el borde de la salpicadura, en vez del suelo en llamas que llenaba la pantalla con área y objetivos de más. Cuando caen muchas a la vez, el efecto se aligera solo.
-- [Nuevo] Ya tenemos Discord: el botón de la portada lleva al servidor de RO Survivors.
+- [Nuevo] Ya tenemos Discord: el botón de la portada lleva al servidor de Rune Survivors.
 - [Arreglo] En grupo, un personaje ya no puede ir a un stage que no tiene desbloqueado (le falta el MVP del anterior, el
   gearscore, el Job Lv o su historia) aunque el líder sí lo tenga: al proponer la salida contesta que no y el grupo ve
   en su chat qué le falta.

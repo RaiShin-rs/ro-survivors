@@ -125,7 +125,7 @@ async function S4() {
     return;
   }
   npcDialog(
-    translate("Instalar RO Survivors"),
+    translate("Instalar Rune Survivors"),
     translate(
       "En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.",
     ),

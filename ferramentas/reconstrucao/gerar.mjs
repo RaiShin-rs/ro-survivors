@@ -128,7 +128,7 @@ for (const m of modulos) {
       p = e.end;
     }
     out += c.src.slice(p, it.end);
-    const com = it.comentario && !/RO Survivors \(https/.test(it.comentario) ? it.comentario + '\n' : '';
+    const com = it.comentario && !/Rune Survivors \(https/.test(it.comentario) ? it.comentario + '\n' : '';
     partes.push(com + it.pre + out + it.pos);
   }
   gerado[m.idx] = { partes, imports, usados: usadosAqui };

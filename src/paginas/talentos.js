@@ -169,7 +169,7 @@ function b() {
   document
     .querySelectorAll(".lang button")
     .forEach((el) => el.classList.toggle("active", el.dataset.l === settings.lang));
-  document.title = `${translate("Árboles de talentos")} · RO Survivors`;
+  document.title = `${translate("Árboles de talentos")} · Rune Survivors`;
   byId("title").textContent = translate("Árboles de talentos");
   byId("home").textContent = translate("Jugar");
   byId("lead").textContent = translate(

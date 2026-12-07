@@ -1,7 +1,7 @@
-# RO Survivors: código-fonte reconstruído
+# Rune Survivors: código-fonte reconstruído
 
 Este projeto é o código do jogo remontado a partir da versão compilada (a que o site servia), em arquivos legíveis,
-separados por sistema, com nomes de verdade onde foi possível. É a mesma versão do **RO Survivors (Admin)** offline:
+separados por sistema, com nomes de verdade onde foi possível. É a mesma versão do **Rune Survivors (Admin)** offline:
 modo dev do autor ligado, painel Admin, servidor local embutido (Joalheiro, Torre sem Fim, Presets e Festival
 funcionando sem internet).
 ##
@@ -13,7 +13,7 @@ O site encerrou em 2 de dezembro de 2026.
 
 1. Instale o **Node.js** (versão LTS): https://nodejs.org
 2. As imagens e sons (pasta `assets`, uns 280 MB) não vêm neste zip. Arraste a pasta do jogo que você já tem
-   (por exemplo `RO Survivors (Admin)` ou a pasta `jogo` dentro dela) em cima do **`copiar-assets.bat`**.
+   (por exemplo `Rune Survivors (Admin)` ou a pasta `jogo` dentro dela) em cima do **`copiar-assets.bat`**.
 3. Abra o **`Jogar (codigo-fonte).bat`**. O jogo abre em http://localhost:8130.
 
 O save fica no navegador e é separado por endereço: o jogo em `localhost:8130` começa sem personagens.

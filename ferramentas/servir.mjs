@@ -40,6 +40,6 @@ http.createServer((req, res) => {
     fs.createReadStream(arq, { start: ini, end: fim }).pipe(res);
   });
 }).listen(porta, '127.0.0.1', () => {
-  console.log(`RO Survivors (codigo-fonte): http://localhost:${porta}/`);
+  console.log(`Rune Survivors (codigo-fonte): http://localhost:${porta}/`);
   console.log(`servindo ${raiz}  -  feche esta janela (ou Ctrl+C) para parar`);
 });

@@ -417,7 +417,7 @@ const escapeHtml_4 = (a) =>
 const nU = (a) => new Date(a).toLocaleString(ZY(), { dateStyle: "medium", timeStyle: "short" });
 function oU(a) {
   return a.kind === "warn"
-    ? translate("Advertencia del equipo de RO Survivors: {reason}", { reason: a.reason })
+    ? translate("Advertencia del equipo de Rune Survivors: {reason}", { reason: a.reason })
     : a.kind === "mute"
       ? a.until
         ? translate("Te hemos silenciado en el chat hasta el {date}. Motivo: {reason}", {
@@ -442,7 +442,7 @@ function iU(a, e) {
     e.system(t);
   }
   const s = a.kind === "strip" ? oT().catch(() => {}) : null;
-  npcDialog(translate("Aviso del equipo de RO Survivors"), escapeHtml_4(t), [
+  npcDialog(translate("Aviso del equipo de Rune Survivors"), escapeHtml_4(t), [
     {
       label: translate("Entendido"),
       primary: true,

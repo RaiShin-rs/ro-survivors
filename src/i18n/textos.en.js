@@ -1978,7 +1978,7 @@ const cl = {
   "Cabeza (medio)": "Head (mid)",
   "Cabeza (abajo)": "Head (low)",
   Instalar: "Install",
-  "Instalar RO Survivors": "Install RO Survivors",
+  "Instalar Rune Survivors": "Install Rune Survivors",
   "En Safari, toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>. El juego se abrirá a pantalla completa, como una app.":
     "In Safari, tap <b>Share</b> and then <b>Add to Home Screen</b>. The game will open full screen, like an app.",
   Entendido: "Got it",
@@ -4122,8 +4122,8 @@ const cl = {
   "Ahora hace falta una cuenta": "You now need an account",
   "Ya no se puede jugar como invitado. Crea tu cuenta, gratis y sin email, y todo el progreso de tu cuenta de invitado se traspasará a la nueva cuenta: personajes, equipo, cartas y Puntos Kafra.":
     "Playing as a guest is no longer available. Create your account, free and with no email, and all the progress of your guest account will be transferred to the new account: characters, gear, cards and Kafra Points.",
-  "Para jugar a RO Survivors hace falta una cuenta. Es gratis y no pide email.":
-    "You need an account to play RO Survivors. It is free and asks for no email.",
+  "Para jugar a Rune Survivors hace falta una cuenta. Es gratis y no pide email.":
+    "You need an account to play Rune Survivors. It is free and asks for no email.",
   "Crear mi cuenta": "Create my account",
   "Ya tengo cuenta": "I have an account",
   "Sin identificar: sus propiedades se revelan al terminar":
@@ -4232,8 +4232,8 @@ const cl = {
   "Daño del Acolyte: INT camino de Priest, STR camino de Monk.":
     "Acolyte damage: INT on the way to Priest, STR on the way to Monk.",
   "Actualizando… {p}%": "Updating… {p}%",
-  "RO Survivors es un fan game no oficial y gratuito, sin anuncios ni compras.":
-    "RO Survivors is an unofficial, free fan game with no ads or purchases.",
+  "Rune Survivors es un fan game no oficial y gratuito, sin anuncios ni compras.":
+    "Rune Survivors is an unofficial, free fan game with no ads or purchases.",
   Denunciar: "Report",
   "Insultos o acoso": "Insults or harassment",
   "Venta por dinero real (RMT)": "Selling for real money (RMT)",
@@ -4332,8 +4332,8 @@ const cl = {
     "Muted for spam: you can write again in {n} min.",
   "Escribes demasiado rápido: espera {n} s.": "You are typing too fast: wait {n} s.",
   Aviso: "Notice",
-  "Aviso del equipo de RO Survivors": "Notice from the RO Survivors team",
-  "Advertencia del equipo de RO Survivors: {reason}": "Warning from the RO Survivors team: {reason}",
+  "Aviso del equipo de Rune Survivors": "Notice from the Rune Survivors team",
+  "Advertencia del equipo de Rune Survivors: {reason}": "Warning from the Rune Survivors team: {reason}",
   "Te hemos silenciado en el chat hasta el {date}. Motivo: {reason}":
     "You have been muted in chat until {date}. Reason: {reason}",
   "Te hemos silenciado en el chat para siempre. Motivo: {reason}":
@@ -6081,7 +6081,7 @@ const cl = {
   "No se ha podido abrir el buzón. Comprueba la conexión.":
     "Couldn’t open the mailbox. Check your connection.",
   "No tienes cartas.": "You have no mail.",
-  "Del equipo de RO Survivors": "From the RO Survivors team",
+  "Del equipo de Rune Survivors": "From the Rune Survivors team",
   "Aquí llegan los avisos y regalos del equipo del juego, y lo que recuperemos de tu cuenta.":
     "Notices and gifts from the game team arrive here, along with anything we recover for your account.",
   "¿Tirar la carta «{title}»?": "Throw away the letter “{title}”?",

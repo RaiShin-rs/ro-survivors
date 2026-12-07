@@ -65,7 +65,7 @@ const cfg = {
   build, saida, glossario, chunks, barrilDoNucleo: 'src/_ordem/nucleo.js',
   entrada: {
     caminho: 'src/main.js',
-    cabecalho: '// RO Survivors. Codigo reconstruido a partir do jogo compilado.\n// Ordem de execucao igual a do jogo original: nucleo -> CanvasPool -> TextStyle -> jogo.',
+    cabecalho: '// Rune Survivors. Codigo reconstruido a partir do jogo compilado.\n// Ordem de execucao igual a do jogo original: nucleo -> CanvasPool -> TextStyle -> jogo.',
     ordem: ['src/_ordem/nucleo.js', `vendor/pixi/${nomeLimpo(achar('CanvasPool-'))}.js`, `vendor/pixi/${nomeLimpo(achar('TextStyle-'))}.js`, 'src/_ordem/jogo.js'],
   },
 };

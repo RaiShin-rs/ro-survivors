@@ -3,9 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Credits · RO Survivors</title>
-    <meta name="description" content="How RO Survivors was made (with artificial intelligence), who owns Ragnarok Online and what inspired it." />
-    <link rel="canonical" href="https://ro-survivors.com/credits.html" />
+    <title>Credits · Rune Survivors</title>
+    <meta name="description" content="How Rune Survivors was made (with artificial intelligence), who owns Ragnarok Online and what inspired it." />
     <link rel="icon" type="image/png" href="app-icons/favicon-ro-64.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -63,7 +62,7 @@
       <!-- ===================== ESPAÑOL ===================== -->
       <article data-lang="es">
         <h2 id="ia">Hecho con inteligencia artificial</h2>
-        <p>El código, buena parte de los textos y las herramientas de RO Survivors se han escrito con <b>Claude</b> (Anthropic). Los gráficos, sonidos y música son los del cliente de Ragnarok Online.</p>
+        <p>El código, buena parte de los textos y las herramientas de Rune Survivors se han escrito con <b>Claude</b> (Anthropic). Los gráficos, sonidos y música son los del cliente de Ragnarok Online.</p>
 
 
         <h2 id="inspiracion">Inspiración</h2>
@@ -84,7 +83,7 @@
       <!-- ===================== ENGLISH ===================== -->
       <article data-lang="en">
         <h2 id="ai">Made with artificial intelligence</h2>
-        <p>RO Survivors' code, much of its text and its tools have been written with <b>Claude</b> (Anthropic). The graphics, sounds and music are those of the Ragnarok Online client.</p>
+        <p>Rune Survivors' code, much of its text and its tools have been written with <b>Claude</b> (Anthropic). The graphics, sounds and music are those of the Ragnarok Online client.</p>
 
 
         <h2 id="inspiration">Inspiration</h2>
@@ -104,7 +103,7 @@
       <!-- ===================== 繁體中文 ===================== -->
       <article data-lang="zh-TW">
         <h2 id="ai-zh">以人工智慧製作</h2>
-        <p>RO Survivors 的程式碼、大部分文字與工具，是由 <b>Claude</b>（Anthropic）撰寫的。圖形、音效與音樂來自 Ragnarok Online 客戶端。</p>
+        <p>Rune Survivors 的程式碼、大部分文字與工具，是由 <b>Claude</b>（Anthropic）撰寫的。圖形、音效與音樂來自 Ragnarok Online 客戶端。</p>
 
 
         <h2 id="inspiration-zh">靈感來源</h2>
@@ -142,7 +141,7 @@
         if (!params.get('lang') && zh.indexOf(hash) >= 0) pick = 'zh-TW';
         function set(l) {
           document.documentElement.lang = l === 'en' || l === 'zh-TW' ? l : 'es';
-          document.title = l === 'en' ? 'Credits · RO Survivors' : l === 'zh-TW' ? '製作名單 · RO Survivors' : 'Créditos · RO Survivors';
+          document.title = l === 'en' ? 'Credits · Rune Survivors' : l === 'zh-TW' ? '製作名單 · Rune Survivors' : 'Créditos · Rune Survivors';
           document.querySelectorAll('[data-set]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-set') === document.documentElement.lang); });
         }
         set(pick);

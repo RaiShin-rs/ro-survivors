@@ -932,7 +932,7 @@ The Endless Tower arrives, along with the Librarian and the game wiki, lots of m
 - [New] The Librarian, southwest of the Prontera square, next to the stylist, is the game's wiki: section by section it explains stats, how ATK and MATK scale, diminishing returns and caps, defense and status effects, every job's skills, the run (elites, hordes, chests, difficulty), gear and refining, stages, pets and more. It has a search box, stat, hit and damage-taken calculators, and charts that use the same formulas as the game. With a controller, the D-pad walks the sections, A enters them and B goes back.
 - [New] On the title screen, the «Talents» button opens a page with the talent trees of every class: the 1st jobs and the 2nd jobs, which are still in development and may change.
 - [Improvement] Fire Arrow has a new impact: the ground gets scorched with ember cracks and a fire ring that opens to the edge of the splash, instead of the burning ground that filled the screen with extra area and targets. When many land at once, the effect lightens itself.
-- [New] We have a Discord: the button on the title screen takes you to the RO Survivors server.
+- [New] We have a Discord: the button on the title screen takes you to the Rune Survivors server.
 - [Fix] In a party, a character can no longer go to a stage they haven't unlocked (missing the previous MVP, gearscore,
   Job Lv or its story) just because the leader has: when the trip is proposed they answer no and the party sees in its
   chat what they're missing.
