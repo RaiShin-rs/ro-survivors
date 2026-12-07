@@ -57,6 +57,8 @@ if (!offline) {
     absWorkingDir: raiz, entryPoints: ['servidor/worker.mjs'], bundle: true, format: 'esm', minify: true, target: 'es2022',
     outfile: path.join(dist, '_worker.js'), loader: { '.html': 'text' }, logLevel: 'warning',
   });
+  // so o que e do servidor passa pelo _worker.js; imagens, sons e codigo do jogo saem direto (de graca e fora do limite diario)
+  fs.writeFileSync(path.join(dist, '_routes.json'), JSON.stringify({ version: 1, include: ['/api/*', '/ws', '/ws-run', '/loja', '/loja/', '/admin', '/admin/', '/admin/*', '/stripe/*'], exclude: [] }));
 }
 const tipo = offline ? 'offline, sem Admin' : comAdmin ? 'online, com Admin' : 'online, sem Admin';
 console.log(`pronto: ${path.basename(dist)}/ (${tipo})`);
