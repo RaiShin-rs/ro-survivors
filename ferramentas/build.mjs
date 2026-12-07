@@ -38,7 +38,7 @@ trocar('index.html', 'src/main.js', 'build/main.js');
 if (!comAdmin) trocar('index.html', '    <script src="admin/admin.js"></script>\n', '');
 if (!offline) {
   // liga o modo online (login e save na nuvem) e o botao da loja; contas novas comecam do zero, sem subir o save do aparelho
-  trocar('index.html', '    <script type="module"', '    <script>window.__rsOnline = 1;</script>\n    <style>#sp-upload,#sp-upload-note{display:none!important}</style>\n    <script type="module"');
+  trocar('index.html', '    <script type="module"', `    <script>window.__rsOnline = 1;${comAdmin ? ' window.__rsTeste = 1;' : ''}</script>\n    <style>#sp-upload,#sp-upload-note{display:none!important}</style>\n    <script type="module"`);
   trocar('index.html', '      <button class="sp-news-btn" id="news-btn">', '      <a class="sp-news-btn sp-dl-btn" id="shop-btn" href="loja" target="_blank" rel="noopener">Tienda</a>\n      <button class="sp-news-btn" id="news-btn">');
   // app Android leve (android/leve + casca, montado por android/montar-apk.sh): baixa pelo proprio site; dentro do app o botao some
   if (fs.existsSync(path.join(raiz, 'app', 'rune-survivors.apk'))) {
@@ -48,7 +48,7 @@ if (!offline) {
 }
 if (offline) {
   // sem servidor nao ha conta: so a aba Convidado
-  trocar('index.html', '    <script type="module"', '    <style>[data-sp-tab="login"],[data-sp-tab="register"],#pb-register{display:none!important}</style>\n    <script type="module"');
+  trocar('index.html', '    <script type="module"', '    <script>window.__rsOffline = 1;</script>\n    <style>[data-sp-tab="login"],[data-sp-tab="register"],#pb-register{display:none!important}</style>\n    <script type="module"');
 }
 trocar('talents.html', './src/paginas/talentos.js', './build/talentos.js');
 if (!offline) {

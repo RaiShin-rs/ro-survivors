@@ -11,7 +11,7 @@ import { PX_PER_METER } from "../motor/camera.js";
 import { aX, formatDecimal, translate } from "../i18n/traducao.js";
 import { isTouchDevice } from "../motor/controle-por-toque.js";
 import { fX, mn } from "../efeitos/escudos-e-faiscas.js";
-import { isDevMode } from "../dados/fases-e-save.js";
+import { isDevMode, isDevTools } from "../dados/fases-e-save.js";
 import { ITEMS } from "../dados/itens.js";
 import { CARDS } from "../dados/cartas.js";
 import { YX } from "../dados/bonus-de-status.js";
@@ -145,7 +145,7 @@ class J6 {
           ? translate("Tiempo para vencer al MVP")
           : "";
     }
-    const c = (i || isDevMode()) && !game.coop && game.state !== "over";
+    const c = (i || isDevTools()) && !game.coop && game.state !== "over";
     if (c !== this.finishOn) {
       this.finishOn = c;
       const finishBtnEl = byId("finish-btn");

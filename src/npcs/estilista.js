@@ -17,7 +17,7 @@ import { monsterIconUrl } from "../fases/segredos.js";
 import { Dg, _1, e3 } from "../rede/conexao-da-partida.js";
 import { audio, itemIconUrl, itemName } from "../motor/recursos.js";
 import { formatDecimal, translate } from "../i18n/traducao.js";
-import { isDevMode } from "../dados/fases-e-save.js";
+import { isDevMode, isDevTools } from "../dados/fases-e-save.js";
 import { _1_2, lV, nJ, oJ, sJ, tJ, zP } from "../motor/png.js";
 import { iJ } from "../motor/sprite-de-personagem.js";
 
@@ -167,7 +167,7 @@ function openStylist(a, e) {
 }
 function Lv(a, e, t, s) {
   var i;
-  if (t === s || isDevMode() || tJ(a, e.gender).includes(t)) return;
+  if (t === s || isDevTools() || tJ(a, e.gender).includes(t)) return;
   const n = zP().find((r) => r.row === t);
   if (n && e3(n.name)) return;
   const o = Dg.find((r) => r.name === (n == null ? undefined : n.name));

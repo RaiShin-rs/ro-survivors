@@ -66,6 +66,7 @@ import {
   STAGE_SCRIPTS,
   ef,
   isDevMode,
+  isDevTools,
   jX,
   ownedCosmetics,
   zO_2 as zO,
@@ -1237,7 +1238,7 @@ function LG(a, e) {
       byId("cp-cos-detail").innerHTML =
         `<div class="eq-name"><b>${Pe}</b></div>${Ce ? `<div class="muted">${Ce}</div>` : ""}
       <div class="btn-row"><button class="ro-btn small${ha ? " primary" : ""}" data-cos-use${ha ? "" : " disabled"}>${wt ? translate("Puesto") : translate("Ponérselo")}</button></div>
-      ${jn}${isDevMode() ? '<div class="btn-row dev-jobs"><span class="muted">dev:</span><button class="ro-btn small" data-cos-dev>Dar todos</button></div>' : ""}<div class="muted">${translate("Los cosméticos solo cambian cómo se ve: las estadísticas son las de tu equipo. Son de la cuenta y no se comercian.")}</div>`;
+      ${jn}${isDevTools() ? '<div class="btn-row dev-jobs"><span class="muted">dev:</span><button class="ro-btn small" data-cos-dev>Dar todos</button></div>' : ""}<div class="muted">${translate("Los cosméticos solo cambian cómo se ve: las estadísticas son las de tu equipo. Son de la cuenta y no se comercian.")}</div>`;
       byId("cp-cos-detail").querySelector("[data-cos-use]").onclick = () => {
         IX(character.id, he, Ge);
         audio.ui("ef_blessing", 0.3);
@@ -1954,7 +1955,7 @@ function LG(a, e) {
     const spec = character.spec;
     if (spec === undefined) return;
     const P = translate("Reiniciar especialización"),
-      X = isDevMode() ? 0 : Sb,
+      X = isDevTools() ? 0 : Sb,
       Z = Ho(),
       ae = translate(
         "¿Reiniciar la especialización por {price} Puntos Kafra? Recuperas los puntos de tus árboles de {job} y vuelves a elegir una de sus tres ramas. Tienes {kafra}.",
@@ -2131,7 +2132,7 @@ function FA(a, e, t = false, s = a.job) {
               return `<div class="${$.join(" ")}" data-t="${M.id}" data-uid="${M.id}" style="left:${f(M.col)}%;top:${g(M.row)}%"><img src="${assets.icons.get(M.icon)}"><span class="rank">${E}/${M.maxRank}</span>${M.weapons ? '<span class="wpn-tag">⚔</span>' : M.needsShield ? '<span class="wpn-tag">🛡</span>' : ""}</div>`;
             })
             .join(""),
-          v = !isDevMode() && (jobInfo(s).rank ?? 1) >= 2 && a.spec !== undefined && a.spec !== l,
+          v = !isDevTools() && (jobInfo(s).rank ?? 1) >= 2 && a.spec !== undefined && a.spec !== l,
           x =
             (jobInfo(s).rank ?? 1) >= 2 && a.spec === l
               ? `<span class="spec-tag">${translate("Especialización")}</span>`
@@ -2190,7 +2191,7 @@ function _G(a, e) {
   return `<div class="tree-soon"><b>${n}</b><span>${o}</span></div><div class="tree-tabs">${r}</div>${l}`;
 }
 function IG(a) {
-  return isDevMode()
+  return isDevTools()
     ? `<div class="btn-row dev-jobs"><span class="muted">dev:</span>${(a.promotion ? [["@none", `← ${jobInfo(a.job).name}`]] : promotionsFor(a.job).map((t) => [t.id, `→ ${jobName(t, a.look.gender)}`])).map(([t, s]) => `<button class="ro-btn small" data-devjob="${t}">${s}</button>`).join("")}<button class="ro-btn small" data-devjob="@max">Job Lv ${maxJobLevel(a.job)}</button></div>`
     : "";
 }

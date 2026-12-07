@@ -704,6 +704,11 @@ let accountKeyPrefix = null;
 function isDevMode() {
   return devMode;
 }
+// botoes e atalhos de desenvolvedor (dar cosmeticos, trocar de classe, terminar partida, etc.):
+// so no codigo-fonte e na versao de teste; nunca na versao online dos jogadores nem na offline
+function isDevTools() {
+  return devMode && typeof window !== "undefined" && (window.__rsTeste === 1 || (!cloud && window.__rsOffline !== 1));
+}
 function setAccountKeyPrefix(t) {
   accountKeyPrefix = t === null ? null : `${KEY_PREFIX}acct.${t}.`;
 }
@@ -1005,6 +1010,7 @@ export {
   exportSyncedDocs,
   inventoryRevision,
   isDevMode,
+  isDevTools,
   jX,
   kO as kO_2,
   lO,

@@ -193,7 +193,7 @@ function __roEnd(e) {
   e.state = "over";
   onGameOver(false, true);
 }
-window.__roAdmin = {
+if (window.__rsTeste === 1 || (window.__rsOnline !== 1 && window.__rsOffline !== 1)) window.__roAdmin = {
   Lh: createItem,
   ig: WX,
   Sh: rollAffixes,
@@ -206,7 +206,7 @@ window.__roAdmin = {
   _a: HEADGEAR,
 };
 try {
-  window.__roAdmin.Fo = PETS;
+  if (window.__roAdmin) window.__roAdmin.Fo = PETS;
 } catch (err) {}
 
 export { __roBall, __roEnd, __roGacha, __roOp, __roPS };

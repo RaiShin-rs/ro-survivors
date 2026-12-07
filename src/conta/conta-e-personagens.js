@@ -25,6 +25,7 @@ import {
   accountStorage,
   inventoryRevision,
   isDevMode,
+  isDevTools,
   namespacedKey,
   ownedCosmetics,
   zO_2 as zO,
@@ -794,7 +795,7 @@ function normalizeTalents(a) {
   const e = zI(a);
   if (
     (a.spec === undefined && e.size === 1 && (a.spec = [...e][0]),
-    !isDevMode() && [...e].some((s) => s !== a.spec))
+    !isDevTools() && [...e].some((s) => s !== a.spec))
   )
     for (const key of Object.keys(a.talents)) {
       if (((t = TALENTS[key]) == null ? undefined : t.job) === a.job && TALENTS[key].branch !== a.spec) {
