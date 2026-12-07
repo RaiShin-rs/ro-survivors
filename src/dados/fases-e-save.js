@@ -705,9 +705,11 @@ function isDevMode() {
   return devMode;
 }
 // botoes e atalhos de desenvolvedor (dar cosmeticos, trocar de classe, terminar partida, etc.):
-// so no codigo-fonte e na versao de teste; nunca na versao online dos jogadores nem na offline
+// so no codigo-fonte, na versao de teste e para as contas GM (liberadas no painel Admin); nunca para os outros jogadores
 function isDevTools() {
-  return devMode && typeof window !== "undefined" && (window.__rsTeste === 1 || (!cloud && window.__rsOffline !== 1));
+  if (!devMode || typeof window === "undefined") return false;
+  if (window.__rsTeste === 1 || (!cloud && window.__rsOffline !== 1)) return true;
+  return cloud && document.documentElement.classList.contains("rs-gm");
 }
 function setAccountKeyPrefix(t) {
   accountKeyPrefix = t === null ? null : `${KEY_PREFIX}acct.${t}.`;
