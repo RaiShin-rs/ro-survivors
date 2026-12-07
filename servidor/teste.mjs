@@ -1,4 +1,5 @@
 // Teste rapido do servidor (sem Stripe de verdade): node servidor/teste.mjs
+// Com --worker, roda o mesmo teste no worker do Cloudflare (empacotado com o esbuild), com um D1 de mentira por cima do SQLite.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,8 +9,36 @@ import crypto from 'node:crypto';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-teste-'));
 Object.assign(process.env, { PASTA_DADOS: tmp, ADMIN_SENHA: 'admin-teste-123', STRIPE_SEGREDO_WEBHOOK: 'whsec_teste', PASTA_JOGO: tmp });
-const { atender, db } = await import('./servidor.mjs');
+const { atender, db } = process.argv.includes('--worker') ? await workerDeTeste() : await import('./servidor.mjs');
 const srv = http.createServer(atender).listen(0, '127.0.0.1');
+
+async function workerDeTeste() {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { Readable } = await import('node:stream');
+  const esbuild = await import(process.env.ESBUILD ?? 'esbuild');
+  const saida = path.join(tmp, '_worker.mjs');
+  await esbuild.build({ entryPoints: [new URL('./worker.mjs', import.meta.url).pathname], bundle: true, format: 'esm', outfile: saida, loader: { '.html': 'text' }, logLevel: 'error' });
+  const { default: worker } = await import(saida);
+  const banco = new DatabaseSync(path.join(tmp, 'd1.db'));
+  banco.exec(fs.readFileSync(new URL('./esquema.sql', import.meta.url), 'utf8'));
+  // o mesmo jeito de usar do D1: prepare().bind().first()/all()/run() e batch()
+  const stmt = (sql, p = []) => ({
+    bind: (...q) => stmt(sql, q),
+    first: async () => banco.prepare(sql).get(...p) ?? null,
+    all: async () => ({ results: banco.prepare(sql).all(...p) }),
+    run: async () => { const r = banco.prepare(sql).run(...p); return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; },
+    _rodar: () => banco.prepare(sql).run(...p),
+  });
+  const D1 = { prepare: (sql) => stmt(sql), batch: async (l) => { banco.exec('BEGIN'); try { const r = l.map((s) => s._rodar()); banco.exec('COMMIT'); return r; } catch (e) { banco.exec('ROLLBACK'); throw e; } } };
+  const env = { DB: D1, ADMIN_SENHA: process.env.ADMIN_SENHA, STRIPE_SEGREDO_WEBHOOK: process.env.STRIPE_SEGREDO_WEBHOOK, ASSETS: { fetch: async () => new Response('arquivo', { status: 200 }) } };
+  const atender = async (req, res) => {
+    const corpo = req.method === 'GET' || req.method === 'HEAD' ? undefined : Readable.toWeb(req);
+    const r = await worker.fetch(new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers: req.headers, body: corpo, duplex: 'half' }), env);
+    res.writeHead(r.status, Object.fromEntries(r.headers));
+    res.end(Buffer.from(await r.arrayBuffer()));
+  };
+  return { atender, db: banco };
+}
 await new Promise((r) => srv.once('listening', r));
 const base = `http://127.0.0.1:${srv.address().port}`;
 const adminAuth = 'Basic ' + Buffer.from('admin:admin-teste-123').toString('base64');
@@ -150,9 +179,9 @@ assert.equal((await api('GET', '/admin/api/suspeitos', null, { authorization: ad
 assert.equal((await fetch(base + '/admin')).status, 401);
 assert.equal((await fetch(base + '/admin', { headers: { authorization: adminAuth } })).status, 200);
 assert.equal((await fetch(base + '/loja')).status, 200);
-assert.equal((await fetch(base + '/../servidor.mjs')).status === 200, false);
+if (!process.argv.includes('--worker')) assert.equal((await fetch(base + '/servidor.mjs')).status === 200, false); // fora da pasta do jogo
 r = await api('GET', '/admin/api/resumo', null, { authorization: adminAuth });
 assert.equal(r.body.contas, 2);
 
 srv.close(); db.close(); fs.rmSync(tmp, { recursive: true, force: true });
-console.log('servidor: todos os testes passaram');
+console.log(`servidor${process.argv.includes('--worker') ? ' (worker do Cloudflare)' : ''}: todos os testes passaram`);

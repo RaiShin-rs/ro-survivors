@@ -2,7 +2,7 @@
 // uso: npm install  (uma vez)  e depois:
 //   npm run build           -> dist/          site online dos jogadores: login, save na nuvem, loja (sem painel Admin local)
 //   npm run build:teste     -> dist-teste/    site online de teste, com o painel Admin local
-//   npm run build:offline   -> dist-offline/  sem servidor (APK e pacote do PC), sem painel Admin
+//   npm run build:offline   -> dist-offline/  sem servidor (copia que vai dentro do APK), sem painel Admin
 // As versoes online precisam do servidor da pasta servidor/ (veja servidor/LEIA-ME.md).
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
@@ -46,5 +46,12 @@ if (offline) {
   trocar('index.html', '    <script type="module"', '    <style>[data-sp-tab="login"],[data-sp-tab="register"],#pb-register{display:none!important}</style>\n    <script type="module"');
 }
 trocar('talents.html', './src/paginas/talentos.js', './build/talentos.js');
+if (!offline) {
+  // no Cloudflare Pages, o _worker.js e o servidor (contas, save, loja, admin); fora dele o arquivo nao e servido
+  await esbuild.build({
+    absWorkingDir: raiz, entryPoints: ['servidor/worker.mjs'], bundle: true, format: 'esm', minify: true, target: 'es2022',
+    outfile: path.join(dist, '_worker.js'), loader: { '.html': 'text' }, logLevel: 'warning',
+  });
+}
 const tipo = offline ? 'offline, sem Admin' : comAdmin ? 'online, com Admin' : 'online, sem Admin';
 console.log(`pronto: ${path.basename(dist)}/ (${tipo})`);

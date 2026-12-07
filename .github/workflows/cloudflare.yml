@@ -1,7 +1,8 @@
 # Coloca o jogo no Cloudflare Pages a cada envio para o main (so os arquivos que mudaram sobem de verdade).
-# As imagens e sons vem do branch "assets". Precisa do segredo CLOUDFLARE_API_TOKEN (Settings > Secrets and
-# variables > Actions), um token do Cloudflare com a permissao "Account > Cloudflare Pages > Edit".
-# Enquanto o servidor do jogo (VPS) nao existir, sobe a versao sem servidor: sem login e sem painel Admin.
+# O site vai com o servidor junto (_worker.js) e o banco D1 "rune-survivors" (criado sozinho na primeira vez).
+# As imagens e sons vem do branch "assets". Precisa do segredo CLOUDFLARE_API_TOKEN2 (ou CLOUDFLARE_API_TOKEN) com as
+# permissoes "Account > Cloudflare Pages > Edit" e "Account > D1 > Edit". Os segredos do jogo (ADMIN_SENHA, Stripe) ficam
+# no proprio Cloudflare: Workers & Pages > rune-survivors > Settings > Variables and Secrets.
 name: cloudflare
 on:
   push:
@@ -12,6 +13,7 @@ concurrency: cloudflare
 env:
   CONTA: 76d6ccdf902f497cb2351105ea90999d
   PROJETO: rune-survivors
+  BANCO: rune-survivors
 jobs:
   pages:
     runs-on: ubuntu-latest
@@ -29,17 +31,28 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.cfg.outputs.ok
         with: { node-version: 24 }
-      - name: Compilar
+      - name: Compilar e testar
         if: steps.cfg.outputs.ok
         run: |
           rm -rf assets/.git assets/LEIA-ME.md
           npm install --no-audit --no-fund
-          npm run build:offline
-      - name: Enviar para o Cloudflare
+          node servidor/teste.mjs
+          node servidor/teste.mjs --worker
+          npm run build
+      - name: Banco D1 e publicar
         if: steps.cfg.outputs.ok
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN2 || secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ env.CONTA }}
         run: |
-          npx --yes wrangler@4 pages project list | grep -q "$PROJETO" || npx --yes wrangler@4 pages project create "$PROJETO" --production-branch main
-          npx --yes wrangler@4 pages deploy dist-offline --project-name "$PROJETO" --branch main --commit-dirty=true
+          W="npx --yes wrangler@4"
+          id=$($W d1 list --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const b=JSON.parse(s).find(x=>x.name===process.env.BANCO);console.log(b?b.uuid:'')})")
+          if [ -z "$id" ]; then
+            $W d1 create "$BANCO"
+            id=$($W d1 list --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{console.log(JSON.parse(s).find(x=>x.name===process.env.BANCO).uuid)})")
+          fi
+          printf 'name = "%s"\npages_build_output_dir = "./dist"\ncompatibility_date = "2026-11-01"\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "%s"\ndatabase_id = "%s"\n' "$PROJETO" "$BANCO" "$id" > wrangler.toml
+          cat wrangler.toml
+          $W d1 execute "$BANCO" --remote --file servidor/esquema.sql --yes
+          $W pages project list | grep -q "$PROJETO" || $W pages project create "$PROJETO" --production-branch main
+          $W pages deploy dist --project-name "$PROJETO" --branch main --commit-dirty=true

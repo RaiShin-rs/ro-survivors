@@ -2,11 +2,8 @@
 // o que ele ve e a diferenca entre o save anterior e o novo. Daqui saem duas coisas:
 //  - correcoes (o que e impossivel volta ao valor certo e o jogo recebe o save corrigido)
 //  - suspeitas (o que e possivel mas improvavel vai para o painel Admin, sem mexer no save)
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import D from './dados-jogo.json' with { type: 'json' };
 
-const D = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'dados-jogo.json'), 'utf8'));
 const ITENS = new Set(D.itens), CARTAS = new Set(D.cartas), COSMETICOS = new Set(D.cosmeticos);
 const MULT_QUALIDADE = [1, 2, 4, 8, 16, 24];
 

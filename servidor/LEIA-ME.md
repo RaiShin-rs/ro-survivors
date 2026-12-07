@@ -10,6 +10,18 @@ Um único programa em Node que faz tudo:
 - **Painel Admin** (`/admin`): contas, bloqueios, troca de senha, cartas e presentes, catálogo da loja e vendas.
 - **Site**: ele mesmo serve os arquivos do jogo. Não precisa de outro servidor web além do proxy com HTTPS.
 
+## Jeito principal: Cloudflare (grátis)
+
+O site oficial roda no **Cloudflare Pages**, com o servidor junto (`worker.mjs`, que vira o `_worker.js` do site) e o banco **D1**. O GitHub publica sozinho a cada envio para o `main` (`.github/workflows/cloudflare.yml`): compila, testa, cria o banco na primeira vez, aplica o `esquema.sql` e publica.
+
+- Token do Cloudflare no GitHub (segredo `CLOUDFLARE_API_TOKEN2`), com **Account → Cloudflare Pages → Edit** e **Account → D1 → Edit**.
+- Segredos do jogo no Cloudflare: **Workers & Pages → rune-survivors → Settings → Variables and Secrets**, tipo *Secret*: `ADMIN_SENHA`, e quando for abrir a loja `STRIPE_CHAVE_SECRETA` e `STRIPE_SEGREDO_WEBHOOK` (o webhook do Stripe aponta para `https://SEU-SITE/stripe/webhook`). Depois de mudar um segredo, rode o deploy de novo (aba Actions → cloudflare → Run workflow).
+- Limites do plano grátis: 100 mil pedidos ao servidor por dia e, no banco, 5 milhões de linhas lidas e 100 mil gravadas por dia. Os arquivos do jogo (imagens, sons) não contam. Se passar, o login e o save na nuvem param até a meia-noite (UTC); o plano pago custa US$ 5/mês.
+
+O resto deste arquivo é para rodar o mesmo servidor numa VPS ou no próprio PC, com Node.
+
+## Jeito alternativo: VPS ou PC (Node)
+
 Sem dependências: precisa só do **Node 22.13 ou mais novo** (recomendado: Node 24 LTS). O banco é um arquivo SQLite em `servidor/dados/jogo.db`.
 
 ## 1. Gerar o jogo
@@ -121,7 +133,8 @@ sqlite3 /srv/rune/dados/jogo.db ".backup '/srv/rune/backup/jogo-$(date +%F).db'"
 ## Teste rápido
 
 ```
-node servidor/teste.mjs
+node servidor/teste.mjs            # no Node
+node servidor/teste.mjs --worker   # no worker do Cloudflare (com um D1 de mentira)
 ```
 
 ## Proteção contra trapaça (`vigia.mjs`)
