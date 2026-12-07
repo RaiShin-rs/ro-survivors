@@ -40,6 +40,11 @@ if (!offline) {
   // liga o modo online (login e save na nuvem) e o botao da loja; contas novas comecam do zero, sem subir o save do aparelho
   trocar('index.html', '    <script type="module"', '    <script>window.__rsOnline = 1;</script>\n    <style>#sp-upload,#sp-upload-note{display:none!important}</style>\n    <script type="module"');
   trocar('index.html', '      <button class="sp-news-btn" id="news-btn">', '      <a class="sp-news-btn sp-dl-btn" id="shop-btn" href="loja" target="_blank" rel="noopener">Tienda</a>\n      <button class="sp-news-btn" id="news-btn">');
+  // app Android leve (android/leve + casca, montado por android/montar-apk.sh): baixa pelo proprio site; dentro do app o botao some
+  if (fs.existsSync(path.join(raiz, 'app', 'rune-survivors.apk'))) {
+    fs.cpSync(path.join(raiz, 'app'), path.join(dist, 'app'), { recursive: true });
+    trocar('index.html', '      <button class="sp-news-btn" id="news-btn">', '      <a class="sp-news-btn sp-dl-btn" id="apk-btn" href="app/rune-survivors.apk" download>App Android</a><script>if (/; wv\\)/.test(navigator.userAgent)) document.getElementById("apk-btn").remove();</script>\n      <button class="sp-news-btn" id="news-btn">');
+  }
 }
 if (offline) {
   // sem servidor nao ha conta: so a aba Convidado
