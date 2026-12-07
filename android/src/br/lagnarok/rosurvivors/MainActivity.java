@@ -27,8 +27,9 @@ import java.util.Map;
  * entao nao precisa de servidor nem de internet. O save fica guardado no proprio app.
  *
  * Se o APK tiver o endereco do site (assets/www/site.txt), o app abre o jogo online: o codigo vem do servidor
- * (toda atualizacao do site chega sozinha) e as imagens e sons continuam saindo do proprio APK. Sem internet,
- * ou com um WebView velho demais, ele abre a copia offline de dentro do APK.
+ * (toda atualizacao do site chega sozinha) e as imagens e sons saem do proprio APK quando ele os tem. Sem internet,
+ * ou com um WebView velho demais, ele abre o que tem dentro do APK: a copia offline (APK completo) ou so uma
+ * pagina de aviso (APK leve, android/leve/).
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
@@ -76,11 +77,11 @@ public class MainActivity extends Activity {
         try { return Integer.parseInt(ua.substring(i + 7, f)); } catch (NumberFormatException e) { return 0; }
     }
 
-    // sem internet ou servidor fora do ar: abre a copia offline (uma vez so, para nao ficar em loop)
+    // sem internet ou servidor fora do ar: abre a pagina de dentro do APK (uma vez so, para nao ficar em loop;
+    // o "Tentar de novo" de la volta para o site)
     void cairParaOffline() {
         if (caiuParaOffline) return;
         caiuParaOffline = true;
-        siteHost = null;
         web.loadUrl(LOCAL);
     }
 
@@ -171,7 +172,11 @@ public class MainActivity extends Activity {
         }
 
         boolean abrirFora(Uri url) {
-            if (HOST.equals(url.getHost()) || (siteHost != null && siteHost.equals(url.getHost()))) return false;
+            if (siteHost != null && siteHost.equals(url.getHost())) {
+                caiuParaOffline = false; // tentando o site de novo
+                return false;
+            }
+            if (HOST.equals(url.getHost())) return false;
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, url)); // Discord, wiki etc. abrem no navegador
             } catch (Exception e) {

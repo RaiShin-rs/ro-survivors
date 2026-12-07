@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rune Survivors</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; font-family: sans-serif; color: #24304f; text-align: center;
+    background: linear-gradient(180deg, #b9cdf2, #8fa8de 55%, #6b86c6); }
+  main { max-width: 420px; margin: 16px; padding: 22px; border-radius: 16px; background: #f6f8fd; box-shadow: 0 10px 30px rgba(36, 65, 142, .35); }
+  img { width: 72px; height: 72px; }
+  h1 { font-size: 20px; margin: 8px 0; }
+  p { font-size: 15px; line-height: 1.45; margin: 8px 0; }
+  small { display: block; color: #6c7896; font-size: 13px; }
+  button { margin-top: 12px; font: inherit; font-weight: bold; color: #fff; background: #3a5bb4; border: 0; border-radius: 10px; padding: 10px 22px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icone.png" alt="">
+  <h1>Rune Survivors</h1>
+  <p id="pt">Não deu para abrir o jogo. Confira a internet e toque em <b>Tentar de novo</b>.<br>Se continuar, atualize o <b>Android System WebView</b> (ou o Chrome) na Play Store, ou jogue pelo navegador.</p>
+  <small id="en">Could not open the game. Check your connection and tap Try again. If it keeps failing, update Android System WebView (or Chrome) in the Play Store, or play in your browser.</small>
+  <button id="b">Tentar de novo</button>
+  <small id="site"></small>
+</main>
+<script>
+  var site = 'https://rune-survivors.pages.dev/';
+  try { var x = new XMLHttpRequest(); x.open('GET', 'site.txt', false); x.send(); if (x.status === 200 && x.responseText.trim()) site = x.responseText.trim(); } catch (e) {}
+  document.getElementById('site').textContent = site.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  document.getElementById('b').onclick = function () { location.href = site; };
+</script>
+</body>
+</html>
