@@ -1437,11 +1437,10 @@ function Hg(a, e, t) {
         : translate("La partida se para en cada nivel y cada cofre, como siempre."),
     h = `<div class="diff-bank"><span>${translate("Subidas")}</span><div class="seg">${[0, 1].map((B) => `<button type="button" class="ro-btn small${o.bank === B ? " active" : ""}" data-bank="${B}">${B ? translate("Acumular") : translate("Al momento")}</button>`).join("")}</div></div><small class="diff-note" data-out="bank">${u()}</small>`;
   o.easy = o.easy === 1 ? 1 : 0;
-  const m = !n && xn(e) >= Oi,
-    f = hh.includes(Number(o.pace)) ? Number(o.pace) : 1;
-  o.pace = !t && !m ? f : 1;
+  const f = hh.includes(Number(o.pace)) ? Number(o.pace) : 1;
+  o.pace = !t ? f : 1;
   const g =
-      t || m
+      t
         ? ""
         : `<div class="diff-bank"><span>${translate("Velocidad")}</span><div class="seg">${hh.map((B) => `<button type="button" class="ro-btn small${o.pace === B ? " active" : ""}" data-speed="${B}">x${B}</button>`).join("")}</div></div>`,
     y = `<div class="diff-bank"><span>${translate("Modo")}</span><div class="seg">${[0, 1].map((B) => `<button type="button" class="ro-btn small${o.easy === B ? " active" : ""}" data-easy="${B}">${B ? translate("Fácil") : translate("Normal")}</button>`).join("")}</div></div><small class="diff-note" data-out="easy"${o.easy ? "" : " hidden"}>${translate("Botín reducido.")}</small>${g}`,
@@ -1525,9 +1524,7 @@ function Hg(a, e, t) {
                     pace: o.pace,
                     ...(o.pick !== undefined ? { pick: o.pick } : {}),
                   }
-                : m
-                  ? { ...o, pace: f }
-                  : o,
+                : o,
             ),
             t)
           )
@@ -1815,7 +1812,7 @@ async function startRun(a, e, t = Nr(), s = "prontera", n = null, o = 1, i = nul
             zv(a) && !y,
             g ?? "",
             !y && ((e == null ? undefined : e.difficulty) ?? t).easy === 1,
-            n || y || xn(s) >= Oi ? 1 : (Sn((e == null ? undefined : e.difficulty) ?? t, true).pace ?? 1),
+            n || y ? 1 : (Sn((e == null ? undefined : e.difficulty) ?? t, true).pace ?? 1),
             y || xn(s) < Oi ? 0 : kN(Sn((e == null ? undefined : e.difficulty) ?? t, !n)),
           )
         : { ok: true, sl: false };
@@ -2101,7 +2098,7 @@ async function startRun(a, e, t = Nr(), s = "prontera", n = null, o = 1, i = nul
           stage: s,
           secs: (game == null ? undefined : game.time) ?? 0,
         }))),
-    c || game.setDifficulty(m.story ? DEFAULT_TUNE : xn(s) >= Oi ? { ...t, pace: 1 } : t),
+    c || game.setDifficulty(m.story ? DEFAULT_TUNE : t),
     !c && !n && !m.story ? oW(game.difficulty.pace ?? 1) : W1(),
     (game.storyRewards = () => R3(a, s)),
     e && game.restore(e),
@@ -2632,7 +2629,7 @@ function W1() {
   qc = 1;
   document.getElementById("speed-btn").classList.add("hidden");
 }
-const Bm = [1, 2, 4];
+const Bm = [1, 2, 4, 8];
 const _3 = "ro-survivors:tower-speed";
 let gh = 1;
 let tr = 0;

@@ -1907,7 +1907,8 @@ const Co = class Co {
     return !!this.script.story;
   }
   advance(e) {
-    for (this.stepAcc = Math.min(this.stepAcc + e, Co.STEP * 5); this.stepAcc >= Co.STEP * 0.999; ) {
+    // até 16 ticks por quadro: aguenta x8 mesmo a 30 fps
+    for (this.stepAcc = Math.min(this.stepAcc + e, Co.STEP * 16); this.stepAcc >= Co.STEP * 0.999; ) {
       this.stepAcc -= Co.STEP;
       this.tick(Co.STEP);
     }
@@ -6261,7 +6262,7 @@ const Co = class Co {
                 ...(e.src ? { src: e.src } : {}),
                 ...(serverLoot ? { unid: true } : {}),
               }),
-            s)
+            s || n < QUALITIES.length - 1) // só Relic mostra o aviso na tela; o resto vai direto pro saque
           )
             break;
           audio.play("bs_refinesuccess", 0.5);

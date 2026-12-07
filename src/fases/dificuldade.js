@@ -39,7 +39,7 @@ function kN(a) {
 function xN(a) {
   return { ...a, bossUp: 0, revenge: 0, totem: 0, caster: 0 };
 }
-const hh = [1, 2, 3];
+const hh = [1, 2, 3, 4, 8];
 const _2 = 0.5;
 const SN = 1e5;
 const $c = { min: 1, max: 2 };
@@ -57,7 +57,8 @@ const DEFAULT_TUNE = { count: 1, damage: 1, hp: 1, speed: 1, events: 1 };
 const $N = { count: 2.5, damage: 1, hp: 1, speed: 1, events: 2 };
 const BT = (a) => ({ ...a, ...$N, easy: a.easy === 1 ? 1 : 0 });
 function Dr(a) {
-  return DT(a) / (hh.includes(Number(a.pace)) ? Number(a.pace) : 1);
+  // A velocidade (pace) não divide mais o saque.
+  return DT(a);
 }
 function DT(a) {
   const e = 1 / Fi.length;
