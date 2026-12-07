@@ -37,8 +37,10 @@ O código roda direto no navegador, sem compilar. Para gerar uma versão empacot
 
 ```
 npm install
-npm run build          (cria a pasta dist/)
+npm run build          (cria a pasta dist/: versão para os jogadores, SEM o painel Admin)
 npm run jogar-build    (abre a dist/ em http://localhost:8131)
+npm run build:teste    (cria a pasta dist-teste/: versão de teste, COM o painel Admin)
+npm run jogar-teste    (abre a dist-teste/ em http://localhost:8132)
 ```
 
 ## Como o projeto está organizado

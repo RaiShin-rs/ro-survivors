@@ -1,6 +1,7 @@
 # imagens e sons do jogo: cada um copia da propria copia do jogo com o copiar-assets.bat
 assets/
 dist/
+dist-teste/
 node_modules/
 saida/
 android/obj/
