@@ -695,6 +695,11 @@ const DEV_KEY_PREFIX = "ro-survivors.dev.";
 const SYNCED_DOC_KEY =
   /^(characters\.v1|account\.v1|achievements\.v1|pets\.v1|cosmetics\.v1|run\.v1\.[\w-]{1,40}|stages-seen\.v1\.[\w-]{1,40})$/;
 let devMode = true;
+// versao online (site com servidor): login e save na nuvem; a jogabilidade continua local
+const cloud = typeof window !== "undefined" && window.__rsOnline === 1;
+function isCloud() {
+  return cloud;
+}
 let accountKeyPrefix = null;
 function isDevMode() {
   return devMode;
@@ -971,6 +976,7 @@ function GX() {
 }
 
 export {
+  isCloud,
   AX,
   BX,
   CX,
@@ -1004,7 +1010,9 @@ export {
   lO,
   mO as mO_2,
   namespacedKey,
+  loadCosmetics,
   ownedCosmetics,
+  saveCosmetics,
   qX,
   replaceSyncedDocs,
   setAccountKeyPrefix,

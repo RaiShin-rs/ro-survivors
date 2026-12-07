@@ -388,6 +388,7 @@ const aN = {
   Equipo: "装備",
   Estado: "ステータス",
   Talentos: "タレント",
+  Tienda: "ショップ",
   Inventario: "インベントリ",
   Cartas: "カード",
   Estadísticas: "ステータス",
@@ -4181,8 +4182,8 @@ const aN = {
   "Daño del Acolyte: INT camino de Priest, STR camino de Monk.":
     "アコライトのダメージ：プリースト系ならINT、モンク系ならSTR。",
   "Actualizando… {p}%": "更新中… {p}%",
-  "Rune Survivors es un juego gratuito, sin anuncios ni compras.":
-    "Rune Survivors は無料のゲームで、広告も課金もありません。",
+  "Rune Survivors es un juego gratuito.":
+    "Rune Survivors は無料のゲームです。",
   Denunciar: "通報",
   "Insultos o acoso": "暴言・嫌がらせ",
   "Venta por dinero real (RMT)": "リアルマネー取引（RMT）",

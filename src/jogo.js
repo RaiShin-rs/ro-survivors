@@ -126,7 +126,7 @@ import { isTouchDevice, nX, sX } from "./motor/controle-por-toque.js";
 import { UN } from "./motor/cena.js";
 import { jobInfo, promotionsFor } from "./dados/classes.js";
 import { MONSTERS } from "./dados/monstros.js";
-import { BX, HEADGEAR, Kb, MVP_ARENA, STAGE_SCRIPTS, isDevMode, jX } from "./dados/fases-e-save.js";
+import { BX, HEADGEAR, Kb, MVP_ARENA, STAGE_SCRIPTS, isCloud, isDevMode, jX } from "./dados/fases-e-save.js";
 import { nJ, zP } from "./motor/png.js";
 import { dJ, lJ } from "./motor/sprite-de-personagem.js";
 import { TU_2 as TU, ww } from "./itens/qualidades.js";
@@ -194,7 +194,7 @@ async function LV() {
   jD();
   N4(() => !!game && game.state !== "over");
   HB();
-  AUTH.enabled = false;
+  AUTH.enabled = isCloud();
   AUTH.login = async (u, h) => {
     await YB(u, h);
     ff();

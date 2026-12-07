@@ -37,10 +37,10 @@ O código roda direto no navegador, sem compilar. Para gerar uma versão empacot
 
 ```
 npm install
-npm run build          (cria a pasta dist/: versão para os jogadores, SEM o painel Admin)
-npm run jogar-build    (abre a dist/ em http://localhost:8131)
-npm run build:teste    (cria a pasta dist-teste/: versão de teste, COM o painel Admin)
-npm run jogar-teste    (abre a dist-teste/ em http://localhost:8132)
+npm run build          (dist/: site online dos jogadores, com login, save na nuvem e loja; SEM o painel Admin local)
+npm run build:teste    (dist-teste/: site online de teste, COM o painel Admin local)
+npm run build:offline  (dist-offline/: sem servidor, para o APK e o pacote do PC)
+npm run servidor       (roda o servidor do jogo; veja servidor/LEIA-ME.md)
 ```
 
 ## Como o projeto está organizado

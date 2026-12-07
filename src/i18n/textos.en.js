@@ -386,6 +386,7 @@ const cl = {
   Equipo: "Equipment",
   Estado: "Status",
   Talentos: "Talents",
+  Tienda: "Shop",
   Inventario: "Inventory",
   Cartas: "Cards",
   Estadísticas: "Stats",
@@ -4232,8 +4233,8 @@ const cl = {
   "Daño del Acolyte: INT camino de Priest, STR camino de Monk.":
     "Acolyte damage: INT on the way to Priest, STR on the way to Monk.",
   "Actualizando… {p}%": "Updating… {p}%",
-  "Rune Survivors es un juego gratuito, sin anuncios ni compras.":
-    "Rune Survivors is a free game with no ads or purchases.",
+  "Rune Survivors es un juego gratuito.":
+    "Rune Survivors is a free game.",
   Denunciar: "Report",
   "Insultos o acoso": "Insults or harassment",
   "Venta por dinero real (RMT)": "Selling for real money (RMT)",

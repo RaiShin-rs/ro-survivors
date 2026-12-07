@@ -378,6 +378,7 @@ const oN = {
   Equipo: "裝備",
   Estado: "狀態",
   Talentos: "天賦",
+  Tienda: "商店",
   Inventario: "背包",
   Cartas: "卡片",
   Estadísticas: "素質",
@@ -4056,8 +4057,8 @@ const oN = {
   "Daño del Acolyte: INT camino de Priest, STR camino de Monk.":
     "服事的傷害：往神官走用 INT，往武僧走用 STR。",
   "Actualizando… {p}%": "更新中… {p}%",
-  "Rune Survivors es un juego gratuito, sin anuncios ni compras.":
-    "Rune Survivors 是免費遊戲，無廣告也無內購。",
+  "Rune Survivors es un juego gratuito.":
+    "Rune Survivors 是免費遊戲。",
   Denunciar: "檢舉",
   "Insultos o acoso": "辱罵或騷擾",
   "Venta por dinero real (RMT)": "現金交易（RMT）",

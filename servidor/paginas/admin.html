@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin · Rune Survivors</title>
+    <link rel="icon" type="image/png" href="app-icons/favicon-ro-64.png" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <style>
+      :root { --blue-2: #3a5bb4; --blue-3: #24418e; --panel: #f6f8fd; --panel-2: #eaeff9; --line: #d3dbef; --border: #6b7ba8; --text: #24304f; --muted: #6c7896; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: Nunito, 'Segoe UI', Tahoma, sans-serif; font-weight: 600; font-size: 14px; color: var(--text); background: #dfe7f7; }
+      header { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 10px 16px; color: #fff; background: linear-gradient(180deg, #7d9ad6, #3a559a); }
+      header h1 { margin: 0 12px 0 0; font-size: 18px; font-weight: 900; }
+      header button { color: #fff; background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.5); }
+      header button.on { background: #fff; color: var(--blue-3); }
+      main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+      section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+      h2 { margin: 0 0 10px; font-size: 16px; color: var(--blue-3); }
+      button { font: inherit; font-weight: 800; color: #2a3a6a; background: linear-gradient(#fff, #e2e8f7); border: 1px solid #a3b2db; border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+      button.pri { color: #fff; background: linear-gradient(#8eaaf0, var(--blue-2)); border-color: #2f4a8a; }
+      button.perigo { color: #fff; background: linear-gradient(#f08a8a, #c0392b); border-color: #8a1f1f; }
+      input, textarea, select { font: inherit; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); background: #fff; }
+      textarea { width: 100%; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+      tr.clic { cursor: pointer; } tr.clic:hover { background: #fff; }
+      .cards { display: flex; gap: 10px; flex-wrap: wrap; }
+      .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 140px; }
+      .card b { display: block; font-size: 22px; color: var(--blue-3); }
+      .linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+      .muted { color: var(--muted); font-size: 12px; }
+      .ban { color: #c0392b; font-weight: 900; }
+      .msg { padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; background: #e9f8ee; border: 1px solid #9fd6b0; }
+      .msg.erro { background: #fdecee; border-color: #eab0b8; }
+      label { display: grid; gap: 3px; }
+      .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Rune Survivors · Admin</h1>
+      <button data-aba="resumo" class="on">Resumo</button><button data-aba="contas">Contas</button><button data-aba="correio">Correio</button>
+      <button data-aba="loja">Loja</button><button data-aba="compras">Compras</button>
+    </header>
+    <main>
+      <div id="msg"></div>
+      <div id="tela"></div>
+    </main>
+    <template id="t-anexo">
+      <div class="grade">
+        <label>Puntos Kafra<input data-a="kafra" type="number" min="0" /></label>
+        <label>Cosméticos (ids, separados por vírgula)<input data-a="cosmetics" placeholder="5451, 5452" /></label>
+        <label>Cartas (id:qtd, ...)<input data-a="cards" placeholder="4001:2" /></label>
+        <label>Minerais / materiais (id:qtd, ...)<input data-a="ores" placeholder="984:5" /></label>
+        <label>Equipamentos (id:qualidade 0-5, ...)<input data-a="gear" placeholder="1101:3" /></label>
+      </div>
+    </template>
+    <script>
+      var $ = function (s, el) { return (el || document).querySelector(s); };
+      var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      var data = function (t) { return t ? new Date(t).toLocaleString('pt-BR') : '—'; };
+      var reais = function (v, m) { try { return (v / 100).toLocaleString('pt-BR', { style: 'currency', currency: String(m).toUpperCase() }); } catch (e) { return v / 100 + ' ' + m; } };
+      function api(metodo, caminho, corpo) {
+        return fetch('admin/api/' + caminho, { method: metodo, headers: corpo ? { 'content-type': 'application/json' } : {}, body: corpo ? JSON.stringify(corpo) : undefined })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (o) { if (!r.ok) throw new Error(o.mensagem || o.error || r.status); return o; }); });
+      }
+      function msg(t, erro) { $('#msg').innerHTML = t ? '<div class="msg' + (erro ? ' erro' : '') + '">' + esc(t) + '</div>' : ''; if (t) scrollTo(0, 0); }
+      function anexoDe(el) {
+        var v = function (k) { return $('[data-a="' + k + '"]', el).value.trim(); };
+        var pares = function (s) { var o = {}; s.split(',').forEach(function (p) { var x = p.split(':').map(function (n) { return parseInt(n, 10); }); if (x[0] > 0 && x[1] > 0) o[x[0]] = (o[x[0]] || 0) + x[1]; }); return o; };
+        var a = {};
+        if (parseInt(v('kafra'), 10) > 0) a.kafra = parseInt(v('kafra'), 10);
+        var cos = v('cosmetics').split(',').map(function (n) { return parseInt(n, 10); }).filter(function (n) { return n > 0; });
+        if (cos.length) a.cosmetics = cos;
+        var c = pares(v('cards')); if (Object.keys(c).length) a.cards = c;
+        var o = pares(v('ores')); if (Object.keys(o).length) a.ores = o;
+        var g = v('gear').split(',').map(function (p) { var x = p.split(':').map(function (n) { return parseInt(n, 10); }); return x[0] > 0 ? { itemId: x[0], quality: x[1] || 0 } : null; }).filter(Boolean);
+        if (g.length) a.gear = g;
+        return Object.keys(a).length ? a : null;
+      }
+      function formCarta(para, rotulo) {
+        return '<div class="carta"><h2>' + esc(rotulo) + '</h2><div class="linha"><input class="titulo" placeholder="Título" style="flex:1" /></div>' +
+          '<textarea class="texto" rows="3" placeholder="Mensagem (aparece igual em todos os idiomas)"></textarea><p class="muted">Anexo (opcional; o jogador recolhe no Carteiro):</p>' +
+          $('#t-anexo').innerHTML + '<div class="linha"><button class="pri enviar" data-para="' + esc(para) + '">Enviar</button></div></div>';
+      }
+      function ligarCartas(depois) {
+        document.querySelectorAll('.carta .enviar').forEach(function (b) {
+          b.onclick = function () {
+            var c = b.closest('.carta'), titulo = $('.titulo', c).value.trim();
+            if (!titulo) return msg('Escreva um título.', true);
+            var para = b.dataset.para === 'todos' ? 'todos' : Number(b.dataset.para);
+            if (para === 'todos' && !confirm('Enviar para TODAS as contas?')) return;
+            api('POST', 'carta', { para: para, titulo: titulo, texto: $('.texto', c).value, anexo: anexoDe(c) })
+              .then(function () { msg('Carta enviada.'); if (depois) depois(); }, function (e) { msg('Não enviou: ' + e.message, true); });
+          };
+        });
+      }
+      var telas = {
+        resumo: function () {
+          api('GET', 'resumo').then(function (r) {
+            $('#tela').innerHTML = '<section><h2>Agora</h2><div class="cards">' +
+              '<div class="card">Contas<b>' + r.contas + '</b></div><div class="card">Online (5 min)<b>' + r.online + '</b></div>' +
+              '<div class="card">Jogaram hoje<b>' + r.hoje + '</b></div><div class="card">Contas novas hoje<b>' + r.novasHoje + '</b></div>' +
+              r.vendas.map(function (v) { return '<div class="card">Vendas (' + esc(v.moeda.toUpperCase()) + ')<b>' + reais(v.total, v.moeda) + '</b><span class="muted">' + v.n + ' compras</span></div>'; }).join('') +
+              '</div><p class="muted">Loja: ' + (r.lojaAtiva ? 'ligada' : 'DESLIGADA (falta STRIPE_CHAVE_SECRETA)') + ' · Webhook: ' + (r.webhook ? 'configurado' : 'FALTANDO (as compras não serão entregues)') + '</p></section>';
+          }, function (e) { msg(e.message, true); });
+        },
+        contas: function () {
+          $('#tela').innerHTML = '<section><h2>Contas</h2><div class="linha"><input id="busca" placeholder="Buscar pelo nome" /><button id="buscar">Buscar</button></div><div id="lista"></div></section><div id="detalhe"></div>';
+          var buscar = function () {
+            api('GET', 'contas?q=' + encodeURIComponent($('#busca').value)).then(function (r) {
+              $('#lista').innerHTML = '<table><tr><th>Conta</th><th>Criada</th><th>Último acesso</th><th></th></tr>' + r.contas.map(function (c) {
+                return '<tr class="clic" data-id="' + c.id + '"><td>' + esc(c.name) + '</td><td>' + data(c.created) + '</td><td>' + data(c.last_seen) + '</td><td>' + (c.banned_until !== null ? '<span class="ban">bloqueada</span>' : '') + '</td></tr>';
+              }).join('') + '</table>';
+              document.querySelectorAll('#lista [data-id]').forEach(function (tr) { tr.onclick = function () { detalhe(Number(tr.dataset.id)); }; });
+            });
+          };
+          $('#buscar').onclick = buscar; $('#busca').onkeydown = function (e) { if (e.key === 'Enter') buscar(); };
+          buscar();
+        },
+        correio: function () {
+          $('#tela').innerHTML = '<section>' + formCarta('todos', 'Carta para todas as contas') + '</section><section><h2>Últimas cartas</h2><div id="cartas"></div></section>';
+          var listar = function () {
+            api('GET', 'cartas').then(function (r) {
+              $('#cartas').innerHTML = '<table><tr><th>Quando</th><th>Para</th><th>Título</th><th>Anexo</th></tr>' + r.cartas.map(function (c) {
+                return '<tr><td>' + data(c.at) + '</td><td>' + (c.user_id === null ? 'todos' : esc(c.name)) + '</td><td>' + esc(JSON.parse(c.title).es) + '</td><td class="muted">' + esc(c.attach || '') + '</td></tr>';
+              }).join('') + '</table>';
+            });
+          };
+          ligarCartas(listar); listar();
+        },
+        loja: function () {
+          api('GET', 'loja').then(function (r) {
+            $('#tela').innerHTML = '<section><h2>Catálogo da loja</h2><p class="muted">"preco" é em centavos (490 = R$ 4,90). "entrega" usa os mesmos campos do anexo do correio: kafra, cosmetics, cards, ores, gear. ' +
+              'Mudanças valem na hora; compras já feitas não mudam.</p><textarea id="cat" rows="24" spellcheck="false" style="font-family:monospace"></textarea><div class="linha"><button class="pri" id="salvar">Salvar catálogo</button></div></section>';
+            $('#cat').value = JSON.stringify(r.catalogo, null, 2);
+            $('#salvar').onclick = function () {
+              var c;
+              try { c = JSON.parse($('#cat').value); } catch (e) { return msg('O texto não é um JSON válido: ' + e.message, true); }
+              api('PUT', 'loja', c).then(function () { msg('Catálogo salvo.'); }, function (e) { msg(e.message, true); });
+            };
+          });
+        },
+        compras: function () {
+          api('GET', 'compras').then(function (r) {
+            $('#tela').innerHTML = '<section><h2>Compras</h2><table><tr><th>Quando</th><th>Conta</th><th>Item</th><th>Valor</th><th>Situação</th><th>Stripe</th></tr>' + r.compras.map(function (c) {
+              return '<tr><td>' + data(c.at) + '</td><td>' + esc(c.conta) + '</td><td>' + esc(c.name) + '</td><td>' + reais(c.amount, c.currency) + '</td><td>' + esc(c.status) + '</td><td class="muted">' + esc(c.stripe_id) + '</td></tr>';
+            }).join('') + '</table></section>';
+          });
+        },
+      };
+      function detalhe(id) {
+        api('GET', 'conta?id=' + id).then(function (r) {
+          var c = r.conta, ban = c.banned_until !== null;
+          $('#detalhe').innerHTML = '<section><h2>' + esc(c.name) + (ban ? ' <span class="ban">bloqueada' + (c.banned_until ? ' até ' + data(c.banned_until) : ' para sempre') + (c.ban_reason ? ' — ' + esc(c.ban_reason) : '') + '</span>' : '') + '</h2>' +
+            '<p class="muted">Criada ' + data(c.created) + ' · último acesso ' + data(c.last_seen) + ' · save v' + r.rev + ' · ' + r.kafra + ' Puntos Kafra · ' + r.itens + ' itens</p>' +
+            '<table><tr><th>Personagem</th><th>Classe</th><th>Nível</th><th>Torre</th></tr>' + r.personagens.map(function (p) { return '<tr><td>' + esc(p.nome) + '</td><td>' + esc(p.classe) + '</td><td>' + esc(p.nivel) + '</td><td>' + esc(p.torre) + '</td></tr>'; }).join('') + '</table>' +
+            '<h2 style="margin-top:14px">Bloqueio</h2><div class="linha">' + (ban ? '<button class="pri" id="desbanir">Desbloquear</button>' :
+              '<input id="dias" type="number" min="0" placeholder="dias (vazio = para sempre)" /><input id="motivo" placeholder="motivo" style="flex:1" /><button class="perigo" id="banir">Bloquear</button>') + '</div>' +
+            '<h2 style="margin-top:14px">Nova senha</h2><div class="linha"><input id="novaSenha" type="text" minlength="8" placeholder="mín. 8 caracteres" /><button id="trocarSenha">Trocar senha</button><span class="muted">desconecta a conta de todos os aparelhos</span></div>' +
+            '</section><section>' + formCarta(c.id, 'Carta / presente para ' + c.name) + '</section>' +
+            '<section><h2>Compras desta conta</h2>' + (r.compras.length ? '<table>' + r.compras.map(function (p) { return '<tr><td>' + data(p.at) + '</td><td>' + esc(p.name) + '</td><td>' + reais(p.amount, p.currency) + '</td><td>' + esc(p.status) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted">Nenhuma.</p>') + '</section>';
+          var refaz = function () { detalhe(id); };
+          if ($('#banir')) $('#banir').onclick = function () {
+            var d = $('#dias').value.trim();
+            if (!confirm('Bloquear ' + c.name + (d ? ' por ' + d + ' dias' : ' para sempre') + '?')) return;
+            api('POST', 'banir', { id: id, dias: d ? Number(d) : null, motivo: $('#motivo').value }).then(function () { msg('Conta bloqueada.'); refaz(); }, function (e) { msg(e.message, true); });
+          };
+          if ($('#desbanir')) $('#desbanir').onclick = function () { api('POST', 'desbanir', { id: id }).then(function () { msg('Conta desbloqueada.'); refaz(); }); };
+          $('#trocarSenha').onclick = function () {
+            api('POST', 'senha', { id: id, senha: $('#novaSenha').value }).then(function () { msg('Senha trocada.'); $('#novaSenha').value = ''; }, function () { msg('A senha precisa de pelo menos 8 caracteres.', true); });
+          };
+          ligarCartas();
+          $('#detalhe').scrollIntoView({ behavior: 'smooth' });
+        }, function (e) { msg(e.message, true); });
+      }
+      document.querySelectorAll('[data-aba]').forEach(function (b) {
+        b.onclick = function () { document.querySelectorAll('[data-aba]').forEach(function (x) { x.classList.toggle('on', x === b); }); msg(''); telas[b.dataset.aba](); };
+      });
+      telas.resumo();
+    </script>
+  </body>
+</html>

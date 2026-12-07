@@ -1,6 +1,9 @@
-// Gera dist/: o jogo empacotado e minificado (como o original), pronto para qualquer servidor estatico.
-// uso: npm install  (uma vez)  e depois  npm run build        -> dist/        (versao para os jogadores, sem o painel Admin)
-//                                     ou  npm run build:teste  -> dist-teste/  (versao de teste, com o painel Admin)
+// Gera o jogo empacotado e minificado (como o original), pronto para servir.
+// uso: npm install  (uma vez)  e depois:
+//   npm run build           -> dist/          site online dos jogadores: login, save na nuvem, loja (sem painel Admin local)
+//   npm run build:teste     -> dist-teste/    site online de teste, com o painel Admin local
+//   npm run build:offline   -> dist-offline/  sem servidor (APK e pacote do PC), sem painel Admin
+// As versoes online precisam do servidor da pasta servidor/ (veja servidor/LEIA-ME.md).
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,8 +11,9 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const comAdmin = process.argv.includes('--admin');
-const dist = path.join(raiz, comAdmin ? 'dist-teste' : 'dist');
-fs.rmSync(dist, { recursive: true, force: true }); // dist e so saida deste script
+const offline = process.argv.includes('--offline');
+const dist = path.join(raiz, offline ? 'dist-offline' : comAdmin ? 'dist-teste' : 'dist');
+fs.rmSync(dist, { recursive: true, force: true }); // a pasta e so saida deste script
 await esbuild.build({
   absWorkingDir: raiz,
   entryPoints: { main: 'src/main.js', talentos: 'src/paginas/talentos.js' },
@@ -25,8 +29,18 @@ for (const d of pastas) {
   if (!fs.existsSync(path.join(raiz, d))) { console.warn(`aviso: falta a pasta ${d} (veja o README)`); continue; }
   fs.cpSync(path.join(raiz, d), path.join(dist, d), { recursive: true, dereference: true });
 }
-const trocar = (f, de, para) => { const a = path.join(dist, f); fs.writeFileSync(a, fs.readFileSync(a, 'utf8').replaceAll(de, para)); };
+const trocar = (f, de, para) => {
+  const a = path.join(dist, f), s = fs.readFileSync(a, 'utf8');
+  if (!s.includes(de)) throw new Error(`build: nao achei em ${f}: ${de}`);
+  fs.writeFileSync(a, s.replaceAll(de, para));
+};
 trocar('index.html', 'src/main.js', 'build/main.js');
 if (!comAdmin) trocar('index.html', '    <script src="admin/admin.js"></script>\n', '');
+if (!offline) {
+  // liga o modo online (login e save na nuvem) e o botao da loja; contas novas comecam do zero, sem subir o save do aparelho
+  trocar('index.html', '    <script type="module"', '    <script>window.__rsOnline = 1;</script>\n    <style>#sp-upload,#sp-upload-note{display:none!important}</style>\n    <script type="module"');
+  trocar('index.html', '      <button class="sp-news-btn" id="news-btn">', '      <a class="sp-news-btn sp-dl-btn" id="shop-btn" href="loja" target="_blank" rel="noopener">Tienda</a>\n      <button class="sp-news-btn" id="news-btn">');
+}
 trocar('talents.html', './src/paginas/talentos.js', './build/talentos.js');
-console.log(`pronto: ${path.basename(dist)}/ ${comAdmin ? '(com Admin)' : '(sem Admin)'}  (teste com: node ferramentas/servir.mjs ${path.basename(dist)})`);
+const tipo = offline ? 'offline, sem Admin' : comAdmin ? 'online, com Admin' : 'online, sem Admin';
+console.log(`pronto: ${path.basename(dist)}/ (${tipo})`);

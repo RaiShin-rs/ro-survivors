@@ -8,8 +8,9 @@
     "jogar": "node ferramentas/servir.mjs",
     "build": "node ferramentas/build.mjs",
     "build:teste": "node ferramentas/build.mjs --admin",
-    "jogar-build": "node ferramentas/servir.mjs dist 8131",
-    "jogar-teste": "node ferramentas/servir.mjs dist-teste 8132"
+    "jogar-build": "node ferramentas/servir.mjs dist-offline 8131",
+    "build:offline": "node ferramentas/build.mjs --offline",
+    "servidor": "node servidor/servidor.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

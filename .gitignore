@@ -8,3 +8,5 @@ android/obj/
 obj-teste/
 obj-completo/
 resultado/
+dist-offline/
+servidor/dados/

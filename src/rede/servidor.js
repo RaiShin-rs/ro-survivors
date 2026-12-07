@@ -8,6 +8,7 @@ import {
   RX,
   SYNCED_DOC_KEY,
   exportSyncedDocs,
+  isCloud,
   isDevMode,
   qX,
   replaceSyncedDocs,
@@ -37,7 +38,7 @@ class ApiError extends Error {
   }
 }
 async function apiRequest(a, e, t, s = false) {
-  if (!isOfficialHost()) throw new Error("host");
+  if (!isOfficialHost() && !isCloud()) throw new Error("host");
   const n = {};
   if (t !== undefined) {
     n["content-type"] = "application/json";
@@ -191,7 +192,7 @@ async function eT(a) {
 }
 let Su = 0;
 function tT() {
-  if (!(Su || !session || isDevMode())) {
+  if (!(Su || !session || !isCloud())) {
     Su = window.setTimeout(() => {
       Su = 0;
       Xw();
@@ -238,12 +239,12 @@ async function aT(a) {
   }
 }
 function F4(a) {
-  if (!session || isDevMode()) return;
+  if (!session || !isCloud()) return;
   const e = syncState(session.id);
   Ua(session.id, { ...e, drop: [...(e.drop ?? []), a].slice(-100) });
 }
 function z4() {
-  if (!(!session || isDevMode())) {
+  if (!(!session || !isCloud())) {
     Ua(session.id, { ...syncState(session.id), wipe: true });
   }
 }
@@ -418,7 +419,7 @@ function Ub(a, e) {
 let Cy = 0;
 let Ty = 0;
 function Ys(a = false, e = false) {
-  if (!session || isDevMode() || Qw) return Promise.resolve();
+  if (!session || !isCloud() || Qw) return Promise.resolve();
   if (xd) return xd;
   if ((ka != null && ka.ended && !a) || (e && Date.now() < Ty)) return Promise.resolve();
   const t = session,
@@ -526,7 +527,7 @@ function Mu(a) {
   });
 }
 function Y4() {
-  return !session || isDevMode() ? true : JSON.stringify(exportSyncedDocs()) === syncState(session.id).sent;
+  return !session || !isCloud() ? true : JSON.stringify(exportSyncedDocs()) === syncState(session.id).sent;
 }
 function nT() {
   return Ys();
@@ -1062,7 +1063,7 @@ async function MB(a) {
   }
 }
 async function serverOp(a, e) {
-  if (!session && /^(j(craft|break|set|unset)|gacha|incense)$/.test(a.op)) return __roOp(a);
+  if (isDevMode() && /^(j(craft|break|set|unset)|gacha|incense)$/.test(a.op)) return __roOp(a);
   if (!session) throw new Error(translate("No se pudo conectar con el servidor."));
   const t = session;
   await Ys();
@@ -1086,7 +1087,7 @@ async function serverOp(a, e) {
   }
 }
 async function gachaInfo() {
-  if (!session && isDevMode()) return __roGacha({ op: "info" });
+  if (isDevMode()) return __roGacha({ op: "info" });
   if (!session) throw new Error(translate("No se pudo conectar con el servidor."));
   return (await apiRequest("POST", "op", { op: "gacha" })).gacha;
 }
@@ -1130,7 +1131,7 @@ async function jewelUnset(a, e) {
   await serverOp({ op: "junset", uid: a, hole: e }, Cg());
 }
 async function hT() {
-  if (!isOnlineAccount()) return null;
+  if (!session || !isCloud()) return null;
   try {
     return await apiRequest("GET", "mail");
   } catch {
@@ -1138,7 +1139,7 @@ async function hT() {
   }
 }
 function RB() {
-  if (isOnlineAccount()) {
+  if (session && isCloud()) {
     apiRequest("POST", "mail/read", {}).catch(() => {});
   }
 }
@@ -1159,7 +1160,7 @@ async function DB(a) {
   }
 }
 async function loadPresets(a) {
-  if (!session && isDevMode()) return __roPS(a);
+  if (isDevMode()) return __roPS(a);
   if (!isOnlineAccount()) return null;
   try {
     return (await apiRequest("GET", `presets?char=${encodeURIComponent(a)}`)).presets;
@@ -1168,7 +1169,7 @@ async function loadPresets(a) {
   }
 }
 async function savePreset(a, e, t) {
-  if (!session && isDevMode()) return void __roPS(a, e, t);
+  if (isDevMode()) return void __roPS(a, e, t);
   if (t && JSON.stringify(t).length > 4096)
     throw new Error(translate("Este preset es demasiado grande para guardarlo."));
   try {
@@ -1184,7 +1185,7 @@ async function savePreset(a, e, t) {
   }
 }
 async function renamePreset(a, e, t) {
-  if (!session && isDevMode()) return __roPS(a, e, undefined, t.trim() || null);
+  if (isDevMode()) return __roPS(a, e, undefined, t.trim() || null);
   try {
     return (await apiRequest("POST", "presets/rename", { char: a, slot: e, name: t.trim() || null })).name;
   } catch (err) {
@@ -1194,7 +1195,7 @@ async function renamePreset(a, e, t) {
   }
 }
 function forgetPresets(a) {
-  if (!session && isDevMode()) {
+  if (isDevMode()) {
     __roPS(a, -1);
   }
   if (isOnlineAccount()) {

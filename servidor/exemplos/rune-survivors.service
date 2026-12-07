@@ -1,0 +1,19 @@
+[Unit]
+Description=Rune Survivors (servidor do jogo)
+After=network.target
+
+[Service]
+User=rune
+WorkingDirectory=/srv/rune/jogo
+EnvironmentFile=/srv/rune/rune.env
+ExecStart=/usr/bin/node /srv/rune/jogo/servidor/servidor.mjs
+Restart=always
+RestartSec=3
+# protecoes basicas
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/rune/dados
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

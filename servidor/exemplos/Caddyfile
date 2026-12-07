@@ -1,0 +1,11 @@
+# troque SEU-DOMINIO pelo seu dominio (ele precisa apontar para o IP da VPS)
+SEU-DOMINIO {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8130
+}
+
+# site de teste (segunda copia do servidor, porta 8131, com PASTA_JOGO=.../dist-teste)
+teste.SEU-DOMINIO {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8131
+}

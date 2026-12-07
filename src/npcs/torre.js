@@ -32,7 +32,7 @@ import { assets, audio } from "../motor/recursos.js";
 import { translate } from "../i18n/traducao.js";
 import { SECOND_JOBS, jobInfo } from "../dados/classes.js";
 import { MONSTERS } from "../dados/monstros.js";
-import { isDevMode } from "../dados/fases-e-save.js";
+import { isCloud, isDevMode } from "../dados/fases-e-save.js";
 import { FJ } from "../itens/qualidades.js";
 import { SKILLS } from "../habilidades/registro.js";
 import { kQ } from "../habilidades/conjuracao.js";
@@ -42,7 +42,9 @@ function openEndlessTowerNpc(a, e) {
   let s = "tower",
     n = "",
     o = null;
-  const i = u9();
+  // a torre em si roda local; com conta na versao online, so o ladder vem do servidor
+  const i = false,
+    lad = isCloud() && u9();
   let r = "";
   const l = () => {
       const character = getCharacter(a);
@@ -628,7 +630,7 @@ function openEndlessTowerNpc(a, e) {
       );
     },
     $ = () => {
-      if (!i) {
+      if (!lad) {
         byId("tk-detail").innerHTML =
           `<div class="info-panel">${translate("El ladder es de las partidas comprobadas por el servidor: necesitas una cuenta registrada.")}</div>`;
         return;
@@ -706,6 +708,7 @@ function openEndlessTowerNpc(a, e) {
   byId("tk-close").onclick = T;
   C();
   showPanel("towerkeeper");
+  if (lad) E();
   if (i) {
     fetchEndless(a).then(
       (j) => {

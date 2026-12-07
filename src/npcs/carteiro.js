@@ -49,6 +49,10 @@ function $9(a) {
     t.push(
       `<div class="item-cell" title="${escapeHtml(itemName(Number(key)))}"><img src="${itemIconUrl(Number(key))}" alt=""><span class="qty">${value}</span></div>`,
     );
+  for (const id of attach.cosmetics ?? [])
+    t.push(
+      `<div class="item-cell q4" title="${escapeHtml(itemName(id))}"><img src="${itemIconUrl(id)}" alt=""></div>`,
+    );
   const s = attach.kafra
       ? `<span class="kafra">${attach.kafra.toLocaleString(ZY())} ${translate("Puntos Kafra")}</span>`
       : "",
@@ -96,6 +100,7 @@ function E9(a) {
   if (i) {
     t.push(translate("{n} minerales", { n: i }));
   }
+  for (const id of attach.cosmetics ?? []) t.push(`<b>${escapeHtml(itemName(id))}</b>`);
   return translate("Recogido: {what}. Ya está en tu cuenta.", { what: t.join(" · ") });
 }
 function C9(a) {

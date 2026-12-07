@@ -1,0 +1,33 @@
+{
+  "moeda": "brl",
+  "itens": [
+    {
+      "id": "kafra-500",
+      "nome": "500 Puntos Kafra",
+      "descricao": "Para gastar no jogo. Chega no Carteiro.",
+      "preco": 490,
+      "entrega": { "kafra": 500 }
+    },
+    {
+      "id": "kafra-1200",
+      "nome": "1.200 Puntos Kafra",
+      "descricao": "20% a mais. Chega no Carteiro.",
+      "preco": 990,
+      "entrega": { "kafra": 1200 }
+    },
+    {
+      "id": "kafra-3000",
+      "nome": "3.000 Puntos Kafra",
+      "descricao": "O melhor custo. Chega no Carteiro.",
+      "preco": 1990,
+      "entrega": { "kafra": 3000 }
+    },
+    {
+      "id": "cosmetico-exemplo",
+      "nome": "Cosmético de exemplo",
+      "descricao": "Troque pelo cosmético que quiser vender (o número em \"cosmetics\" é o id do item).",
+      "preco": 790,
+      "entrega": { "cosmetics": [5451] }
+    }
+  ]
+}

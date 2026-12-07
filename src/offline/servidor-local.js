@@ -20,7 +20,7 @@ import { closeSkillPicker, hidePanel } from "../interface/escolha-de-cartas.js";
 import { game, onGameOver } from "../jogo.js";
 import { itemName } from "../motor/recursos.js";
 import { translate } from "../i18n/traducao.js";
-import { HEADGEAR } from "../dados/fases-e-save.js";
+import { HEADGEAR, loadCosmetics, namespacedKey, saveCosmetics } from "../dados/fases-e-save.js";
 import { ITEMS, WX } from "../dados/itens.js";
 import { CARDS } from "../dados/cartas.js";
 import { QUALITIES } from "../itens/qualidades.js";
@@ -87,18 +87,17 @@ function __roJoia(a) {
   return {};
 }
 const __roGK = "ro-survivors.offline-gacha";
-const __roCK = "ro-survivors.cosmetics.v1";
 function __roG() {
   let g = null;
   try {
-    g = JSON.parse(localStorage.getItem(__roGK));
+    g = JSON.parse(localStorage.getItem(namespacedKey(__roGK)));
   } catch (err) {}
   return g && Array.isArray(g.balls) ? g : { balls: [0, 0, 0], incense: 0 };
 }
 function __roBall(b) {
   const g = __roG();
   g.balls[b] = (g.balls[b] || 0) + 1;
-  localStorage.setItem(__roGK, JSON.stringify(g));
+  localStorage.setItem(namespacedKey(__roGK), JSON.stringify(g));
 }
 function __roGacha(a) {
   const g = __roG(),
@@ -120,16 +119,13 @@ function __roGacha(a) {
     }
     saveAccount(account);
     g.incense = (g.incense ?? 0) + count;
-    localStorage.setItem(__roGK, JSON.stringify(g));
+    localStorage.setItem(namespacedKey(__roGK), JSON.stringify(g));
     return { incense: g.incense, frags: frags() };
   }
   if ((g.balls[ball] ?? 0) < count) __roFalta();
   g.balls[ball] -= count;
-  let cs = null;
-  try {
-    cs = JSON.parse(localStorage.getItem(__roCK));
-  } catch (err) {}
-  cs = cs && Array.isArray(cs.owned) ? cs : { owned: [], worn: {} };
+  // cosmeticos pelo mesmo caminho do resto do jogo (com conta, vao para o save da nuvem)
+  const cs = loadCosmetics();
   const pool = ballCosmetics(ball),
     cards = BALL_BOSS_CARDS[ball].filter((x) => CARDS[x]),
     got = [];
@@ -149,9 +145,9 @@ function __roGacha(a) {
     }
     got.push({ kind: "cosmetic", id, dup });
   }
-  localStorage.setItem(__roCK, JSON.stringify(cs));
+  saveCosmetics(cs);
   saveAccount(account);
-  localStorage.setItem(__roGK, JSON.stringify(g));
+  localStorage.setItem(namespacedKey(__roGK), JSON.stringify(g));
   return { balls: g.balls, frags: frags(), got };
 }
 function __roPS(ch, sl, dt, nm) {

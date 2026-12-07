@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loja · Rune Survivors</title>
+    <link rel="icon" type="image/png" href="app-icons/favicon-ro-64.png" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <style>
+      :root { --blue-1: #6f8fd8; --blue-2: #3a5bb4; --blue-3: #24418e; --panel: #f6f8fd; --panel-2: #eaeff9; --line: #d3dbef; --border: #6b7ba8; --text: #24304f; --muted: #6c7896; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; font-family: Nunito, 'Segoe UI', Tahoma, sans-serif; font-weight: 600; font-size: 15px; line-height: 1.5; color: var(--text);
+        background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255,255,255,.6), transparent 70%), linear-gradient(180deg, #b9cdf2, #8fa8de 55%, #6b86c6) fixed; padding: 24px 16px 48px; }
+      main { max-width: 860px; margin: 0 auto; background: linear-gradient(180deg, #fdfdff, var(--panel) 60%, #eef2fa); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 50px rgba(36,65,142,.3); overflow: hidden; }
+      header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; color: #fff; background: linear-gradient(180deg, #97b1e6, #7d9ad6 45%, #5f7fc0 55%, #3a559a); }
+      header h1 { margin: 0; flex: 1; font-size: 20px; font-weight: 900; text-shadow: 0 1px 0 #2f4a8a; }
+      header small { font-weight: 800; }
+      article { padding: 18px 22px 24px; }
+      .aviso { padding: 10px 14px; border-radius: 10px; margin: 0 0 14px; background: var(--panel-2); border: 1px solid var(--line); }
+      .aviso.ok { background: #e9f8ee; border-color: #9fd6b0; }
+      .aviso.erro { background: #fdecee; border-color: #eab0b8; }
+      .itens { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+      .item { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+      .item img { width: 48px; height: 48px; image-rendering: pixelated; }
+      .item b { font-size: 16px; color: var(--blue-3); }
+      .item p { margin: 0; flex: 1; color: var(--muted); font-size: 14px; }
+      .preco { font-size: 18px; font-weight: 900; }
+      button { font: inherit; font-weight: 800; color: #fff; background: linear-gradient(#a6c2f7, #6f92e0 50%, #4d6fbf); border: 1px solid #2f4a8a; border-radius: 10px; padding: 8px 16px; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: default; }
+      button.leve { color: #2a3a6a; background: linear-gradient(#fff, #e2e8f7); border-color: #a3b2db; }
+      form { display: grid; gap: 8px; max-width: 320px; }
+      input { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); }
+      h2 { font-size: 17px; color: var(--blue-3); margin: 22px 0 8px; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+      a { color: var(--blue-2); font-weight: 800; }
+      .muted { color: var(--muted); font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><h1 data-t="titulo">Loja do Rune Survivors</h1><small id="quem"></small></header>
+      <article>
+        <div id="aviso"></div>
+        <section id="entrar" hidden>
+          <p data-t="entre">Entre com a sua conta do jogo para comprar. Os itens chegam no Carteiro, dentro do jogo.</p>
+          <form id="form">
+            <input name="u" autocomplete="username" required minlength="3" maxlength="16" data-p="usuario" placeholder="Usuário" />
+            <input name="s" type="password" autocomplete="current-password" required minlength="8" data-p="senha" placeholder="Senha" />
+            <button data-t="botaoEntrar">Entrar</button>
+          </form>
+          <p class="muted" data-t="semConta">Ainda não tem conta? Crie uma na tela inicial do jogo.</p>
+        </section>
+        <section id="loja" hidden>
+          <div class="itens" id="itens"></div>
+          <h2 data-t="minhas">Minhas compras</h2>
+          <div id="compras" class="muted"></div>
+          <p><button class="leve" id="sair" data-t="sair">Sair</button> <a href="./" data-t="voltar">Voltar ao jogo</a></p>
+        </section>
+        <p class="muted" data-t="rodape">Pagamento processado pelo Stripe. Dúvidas: veja o aviso legal do jogo.</p>
+      </article>
+    </main>
+    <script>
+      (function () {
+        var EN = !/^pt/i.test(navigator.language || '');
+        var T = {
+          titulo: ['Loja do Rune Survivors', 'Rune Survivors Shop'],
+          entre: ['Entre com a sua conta do jogo para comprar. Os itens chegam no Carteiro, dentro do jogo.', 'Log in with your game account to buy. Items arrive at the Postman, inside the game.'],
+          botaoEntrar: ['Entrar', 'Log in'], semConta: ['Ainda não tem conta? Crie uma na tela inicial do jogo.', 'No account yet? Create one on the game’s title screen.'],
+          minhas: ['Minhas compras', 'My purchases'], sair: ['Sair', 'Log out'], voltar: ['Voltar ao jogo', 'Back to the game'],
+          rodape: ['Pagamento processado pelo Stripe. Dúvidas: veja o aviso legal do jogo.', 'Payments processed by Stripe. Questions: see the game’s legal notice.'],
+          usuario: ['Usuário', 'Username'], senha: ['Senha', 'Password'], comprar: ['Comprar', 'Buy'],
+          ok: ['Pagamento recebido! Abra o Carteiro no jogo para recolher a sua compra (pode levar alguns segundos).', 'Payment received! Open the Postman in the game to collect your purchase (it may take a few seconds).'],
+          cancelado: ['Compra cancelada. Nada foi cobrado.', 'Purchase cancelled. You were not charged.'],
+          desligada: ['A loja ainda não está aberta.', 'The shop is not open yet.'],
+          erroLogin: ['Usuário ou senha incorretos.', 'Wrong username or password.'],
+          erro: ['Não foi possível falar com o servidor. Tente de novo.', 'Could not reach the server. Try again.'],
+          banida: ['Esta conta está bloqueada.', 'This account is blocked.'],
+          nenhuma: ['Nenhuma compra ainda.', 'No purchases yet.'], conta: ['Conta: ', 'Account: '],
+          paga: ['paga', 'paid'], expirada: ['expirada', 'expired'],
+        };
+        var t = function (k) { return T[k][EN ? 1 : 0]; };
+        document.documentElement.lang = EN ? 'en' : 'pt-BR';
+        document.title = t('titulo');
+        document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.dataset.t); });
+        document.querySelectorAll('[data-p]').forEach(function (e) { e.placeholder = t(e.dataset.p); });
+        var CHAVE = 'ro-survivors-session'; // a mesma do jogo: quem ja entrou no jogo ja esta logado aqui
+        var sessao = null;
+        try { sessao = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) {}
+        var $ = function (id) { return document.getElementById(id); };
+        var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+        function aviso(txt, tipo) { $('aviso').innerHTML = txt ? '<div class="aviso ' + (tipo || '') + '">' + esc(txt) + '</div>' : ''; }
+        function api(metodo, caminho, corpo) {
+          var h = {};
+          if (corpo) h['content-type'] = 'application/json';
+          if (sessao && sessao.token) h['x-session'] = sessao.token;
+          return fetch('api/' + caminho, { method: metodo, headers: h, body: corpo ? JSON.stringify(corpo) : undefined }).then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (o) { if (!r.ok) { var e = new Error(o.error || r.status); e.code = o.error; e.status = r.status; throw e; } return o; });
+          });
+        }
+        function dinheiro(v, m) { try { return (v / 100).toLocaleString(EN ? 'en' : 'pt-BR', { style: 'currency', currency: m.toUpperCase() }); } catch (e) { return (v / 100).toFixed(2) + ' ' + m; } }
+        var q = new URLSearchParams(location.search);
+        if (q.get('ok')) aviso(t('ok'), 'ok');
+        if (q.get('cancelado')) aviso(t('cancelado'));
+        function mostrarEntrar() { $('entrar').hidden = false; $('loja').hidden = true; $('quem').textContent = ''; }
+        function mostrarLoja() {
+          $('entrar').hidden = true; $('loja').hidden = false; $('quem').textContent = t('conta') + sessao.name;
+          api('GET', 'shop').then(function (l) {
+            if (!l.ativa) aviso(t('desligada'));
+            $('itens').innerHTML = l.itens.map(function (it) {
+              return '<div class="item">' + (it.imagem ? '<img src="' + esc(it.imagem) + '" alt="">' : '') + '<b>' + esc(it.nome) + '</b><p>' + esc(it.descricao) +
+                '</p><span class="preco">' + dinheiro(it.preco, l.moeda) + '</span><button data-item="' + esc(it.id) + '"' + (l.ativa ? '' : ' disabled') + '>' + t('comprar') + '</button></div>';
+            }).join('');
+            $('itens').querySelectorAll('[data-item]').forEach(function (b) {
+              b.onclick = function () {
+                b.disabled = true;
+                api('POST', 'shop/checkout', { item: b.dataset.item }).then(function (r) { location.href = r.url; }, function (e) {
+                  b.disabled = false;
+                  if (e.status === 401) { localStorage.removeItem(CHAVE); sessao = null; mostrarEntrar(); } else aviso(e.code === 'banned' ? t('banida') : t('erro'), 'erro');
+                });
+              };
+            });
+          }, function () { aviso(t('erro'), 'erro'); });
+          api('GET', 'shop/purchases').then(function (r) {
+            $('compras').innerHTML = r.compras.length ? '<table>' + r.compras.map(function (c) {
+              return '<tr><td>' + new Date(c.at).toLocaleDateString() + '</td><td>' + esc(c.name) + '</td><td>' + dinheiro(c.amount, c.currency) + '</td><td>' + esc(T[c.status] ? t(c.status) : c.status) + '</td></tr>';
+            }).join('') + '</table>' : t('nenhuma');
+          }, function (e) { if (e.status === 401 || e.code === 'banned') { localStorage.removeItem(CHAVE); sessao = null; mostrarEntrar(); if (e.code === 'banned') aviso(t('banida'), 'erro'); } });
+        }
+        $('form').onsubmit = function (ev) {
+          ev.preventDefault();
+          var f = new FormData(ev.target);
+          api('POST', 'login', { name: String(f.get('u')).trim(), password: String(f.get('s')) }).then(function (r) {
+            sessao = { token: r.token, id: r.id, name: r.name };
+            localStorage.setItem(CHAVE, JSON.stringify(sessao));
+            aviso('');
+            mostrarLoja();
+          }, function (e) { aviso(e.code === 'wrong' ? t('erroLogin') : e.code === 'banned' ? t('banida') : t('erro'), 'erro'); });
+        };
+        $('sair').onclick = function () { api('POST', 'logout', {}).catch(function () {}); localStorage.removeItem(CHAVE); sessao = null; mostrarEntrar(); };
+        if (sessao && sessao.token) mostrarLoja(); else mostrarEntrar();
+      })();
+    </script>
+  </body>
+</html>
