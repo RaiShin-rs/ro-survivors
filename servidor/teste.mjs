@@ -117,21 +117,48 @@ assert.equal(r.status, 200); const t3 = r.body.token;
 
 // loja: sem chave do Stripe fica desligada
 assert.equal((await api('GET', '/api/shop')).body.ativa, false);
-assert.equal((await api('POST', '/api/shop/checkout', { item: 'kafra-500' }, comSessao(t3))).status, 503);
-// catalogo invalido e recusado
-assert.equal((await api('PUT', '/admin/api/loja', { moeda: 'brl', itens: [{ id: 'x', nome: 'X', preco: 5, entrega: { kafra: 1 } }] }, { authorization: adminAuth })).status, 400);
+assert.equal((await api('POST', '/api/shop/checkout', { pacote: 'rc-5' }, comSessao(t3))).status, 503);
+r = await api('GET', '/api/shop');
+assert.equal(r.body.rcPorReal, 1000); assert.equal(r.body.pacotes.find((p) => p.id === 'rc-5').coins, 5000);
+// catalogo invalido e recusado (formato antigo, preco abaixo de R$ 1, cosmetico que nao existe)
+assert.equal((await api('PUT', '/admin/api/loja', { moeda: 'brl', itens: [{ id: 'x', nome: 'X', preco: 500 }] }, { authorization: adminAuth })).status, 400);
+assert.equal((await api('PUT', '/admin/api/loja', { moeda: 'brl', pacotes: [{ id: 'p', nome: 'P', preco: 50 }], visuais: [] }, { authorization: adminAuth })).status, 400);
+assert.equal((await api('PUT', '/admin/api/loja', { moeda: 'brl', pacotes: [], visuais: [{ id: 'v', cosmetico: 1, preco: 10 }] }, { authorization: adminAuth })).status, 400);
 
 // webhook do Stripe: assinatura errada e recusada; certa entrega a compra uma vez so
-db.prepare("INSERT INTO purchases (user_id, item, name, amount, currency, stripe_id, status, at) VALUES (?, 'kafra-500', '500 Puntos Kafra', 490, 'brl', 'cs_teste_1', 'aberta', ?)").run(id1, Date.now());
+db.prepare("INSERT INTO purchases (user_id, item, name, amount, currency, stripe_id, status, at) VALUES (?, 'rc-5', '5.000 Rune Coins', 490, 'brl', 'cs_teste_1', 'aberta', ?)").run(id1, Date.now());
 const ev = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_teste_1', payment_status: 'paid' } } });
 const assinar = (corpo, segredo = 'whsec_teste') => { const ts = Math.floor(Date.now() / 1000); return `t=${ts},v1=${crypto.createHmac('sha256', segredo).update(`${ts}.${corpo}`).digest('hex')}`; };
 const webhook = (corpo, assinatura) => fetch(base + '/stripe/webhook', { method: 'POST', headers: { 'stripe-signature': assinatura, 'content-type': 'application/json' }, body: corpo });
 assert.equal((await webhook(ev, assinar(ev, 'errado'))).status, 400);
 assert.equal((await webhook(ev, assinar(ev))).status, 200);
 assert.equal((await webhook(ev, assinar(ev))).status, 200); // repetido: nao entrega de novo
-r = await api('GET', '/api/mail', null, comSessao(t3));
-assert.equal(r.body.mail.filter((m) => m.kind === 'gift' && m.attach?.kafra === 500).length, 1);
+// R$ 4,90 = 4.900 Rune Coins, creditadas uma vez so, com aviso no correio
+r = await api('GET', '/api/coins', null, comSessao(t3));
+assert.equal(r.body.saldo, 4900); assert.equal(r.body.extrato.length, 1);
+assert.equal((await api('GET', '/api/mail', null, comSessao(t3))).body.mail.filter((m) => /4\.900 Rune Coins/.test(m.title.es)).length, 1);
 assert.equal((await api('GET', '/api/shop/purchases', null, comSessao(t3))).body.compras[0].status, 'paga');
+// comprar visual com Rune Coin: sem saldo nao passa; com saldo chega no correio
+await api('PUT', '/admin/api/loja', { moeda: 'brl', pacotes: [{ id: 'rc-5', nome: '5.000 RC', preco: 500 }], visuais: [{ id: 'caro', cosmetico: 5370, preco: 999999 }, { id: 'v1', cosmetico: 5370, preco: 1500 }] }, { authorization: adminAuth });
+r = await api('POST', '/api/shop/visual', { id: 'caro' }, comSessao(t3));
+assert.equal(r.status, 402); assert.equal(r.body.saldo, 4900);
+r = await api('POST', '/api/shop/visual', { id: 'v1' }, comSessao(t3));
+assert.equal(r.status, 200); assert.equal(r.body.saldo, 3400);
+const presente = (await api('GET', '/api/mail', null, comSessao(t3))).body.mail.find((m) => m.attach?.cosmetics?.includes(5370));
+assert.ok(presente && !presente.claimed);
+// passar Rune Coin para outro jogador
+assert.equal((await api('POST', '/api/coins/send', { para: 'Heroi_1', quantia: 10 }, comSessao(t3))).body.error, 'self');
+assert.equal((await api('POST', '/api/coins/send', { para: 'ninguem', quantia: 10 }, comSessao(t3))).status, 404);
+assert.equal((await api('POST', '/api/coins/send', { para: 'Outro', quantia: 999999 }, comSessao(t3))).status, 402);
+r = await api('POST', '/api/coins/send', { para: 'outro', quantia: 400 }, comSessao(t3));
+assert.equal(r.status, 200); assert.equal(r.body.saldo, 3000); assert.equal(r.body.para, 'Outro');
+const outro = (await api('POST', '/api/login', { name: 'Outro', password: 'senha-forte' })).body;
+assert.equal((await api('GET', '/api/coins', null, comSessao(outro.token))).body.saldo, 400);
+// Admin da e tira Rune Coin; nao deixa negativo
+assert.equal((await api('POST', '/admin/api/coins', { id: outro.id, delta: 100, motivo: 'evento' }, { authorization: adminAuth })).body.saldo, 500);
+assert.equal((await api('POST', '/admin/api/coins', { id: outro.id, delta: -9999 }, { authorization: adminAuth })).status, 400);
+assert.equal((await api('GET', `/admin/api/conta?id=${outro.id}`, null, { authorization: adminAuth })).body.runeCoins, 500);
+assert.equal((await api('GET', '/admin/api/resumo', null, { authorization: adminAuth })).body.runeCoins, 3500);
 
 // vigia: formula de venda igual a do jogo
 const { valorVenda, DADOS_JOGO } = await import('./vigia.mjs');
@@ -155,7 +182,7 @@ r = await api('PUT', '/api/save', { rev, doc }, comSessao(t3)); rev = r.body.rev
 assert.equal(acc(r.body.doc).kafra, k0 + valor);
 doc = r.body.doc;
 // nivel acima do maximo e corrigido; cosmetico exclusivo sem compra e retirado
-await api('PUT', '/admin/api/loja', { moeda: 'brl', itens: [{ id: 'chapeu', nome: 'Chapéu', preco: 500, exclusivo: true, entrega: { cosmetics: [5453] } }] }, { authorization: adminAuth });
+await api('PUT', '/admin/api/loja', { moeda: 'brl', pacotes: [], visuais: [{ id: 'chapeu', cosmetico: 5453, preco: 500, exclusivo: true }] }, { authorization: adminAuth });
 doc = { ...doc, 'characters.v1': JSON.stringify([{ id: 'z', name: 'Zed', job: 'knight', level: 500, jobLevel: 90, look: {} }]), 'cosmetics.v1': JSON.stringify({ owned: [5451, 5453], worn: { head_top: 5453 } }) };
 r = await api('PUT', '/api/save', { rev, doc }, comSessao(t3)); rev = r.body.rev;
 const ch = JSON.parse(r.body.doc['characters.v1'])[0], cs = JSON.parse(r.body.doc['cosmetics.v1']);

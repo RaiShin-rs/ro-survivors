@@ -1,33 +1,17 @@
 {
   "moeda": "brl",
-  "itens": [
-    {
-      "id": "kafra-500",
-      "nome": "500 Puntos Kafra",
-      "descricao": "Para gastar no jogo. Chega no Carteiro.",
-      "preco": 490,
-      "entrega": { "kafra": 500 }
-    },
-    {
-      "id": "kafra-1200",
-      "nome": "1.200 Puntos Kafra",
-      "descricao": "20% a mais. Chega no Carteiro.",
-      "preco": 990,
-      "entrega": { "kafra": 1200 }
-    },
-    {
-      "id": "kafra-3000",
-      "nome": "3.000 Puntos Kafra",
-      "descricao": "O melhor custo. Chega no Carteiro.",
-      "preco": 1990,
-      "entrega": { "kafra": 3000 }
-    },
-    {
-      "id": "cosmetico-exemplo",
-      "nome": "Cosmético de exemplo",
-      "descricao": "Troque pelo cosmético que quiser vender (o número em \"cosmetics\" é o id do item).",
-      "preco": 790,
-      "entrega": { "cosmetics": [5451] }
-    }
+  "pacotes": [
+    { "id": "rc-5", "nome": "5.000 Rune Coins", "preco": 500 },
+    { "id": "rc-10", "nome": "10.000 Rune Coins", "preco": 1000 },
+    { "id": "rc-20", "nome": "20.000 Rune Coins", "preco": 2000 },
+    { "id": "rc-50", "nome": "50.000 Rune Coins", "preco": 5000 }
+  ],
+  "visuais": [
+    { "id": "v-5451", "cosmetico": 5451, "preco": 3000 },
+    { "id": "v-5452", "cosmetico": 5452, "preco": 3000 },
+    { "id": "v-5453", "cosmetico": 5453, "preco": 3000 },
+    { "id": "v-5370", "cosmetico": 5370, "preco": 2000 },
+    { "id": "v-410212", "cosmetico": 410212, "preco": 1500 },
+    { "id": "v-2270", "cosmetico": 2270, "preco": 1000 }
   ]
 }

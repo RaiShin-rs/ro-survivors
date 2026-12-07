@@ -969,7 +969,8 @@ async function enterLobby(a) {
         }
       }),
   );
-  {
+  // NPC de evento (Ms008): so aparece quando EVENTO_MS008 = true (ligar no Natal)
+  if (EVENTO_MS008) {
     const l = plaza;
     nJ(eV, aV, sV)
       .then((c) => {
@@ -1171,6 +1172,7 @@ function FV(a) {
     K1(character, "louyang");
   }
 }
+const EVENTO_MS008 = false;
 function openMs008Arena(a) {
   var c;
   const len = STAGE_SCRIPTS[MVP_ARENA].bosses.length,

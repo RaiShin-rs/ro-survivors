@@ -24,3 +24,7 @@ CREATE TABLE IF NOT EXISTS suspeitas (id INTEGER PRIMARY KEY, user_id INTEGER NO
   detalhe TEXT NOT NULL, corrigido INTEGER NOT NULL, visto INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS suspeitas_user ON suspeitas(user_id, at);
 CREATE TABLE IF NOT EXISTS config (chave TEXT PRIMARY KEY, valor TEXT NOT NULL);
+-- Rune Coin: saldo so no servidor (o jogo nao consegue mexer) e extrato de cada movimento
+CREATE TABLE IF NOT EXISTS carteira (user_id INTEGER PRIMARY KEY, saldo INTEGER NOT NULL DEFAULT 0 CHECK (saldo >= 0));
+CREATE TABLE IF NOT EXISTS extrato (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, delta INTEGER NOT NULL, motivo TEXT NOT NULL, ref TEXT, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS extrato_user ON extrato(user_id, at);

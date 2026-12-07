@@ -5,7 +5,7 @@
 // criarNucleo({ db, cfg, paginas }) -> async (request, ip) => Response | null (null = nao e rota do servidor)
 //   db: { get(sql, ...p), all(sql, ...p), run(sql, ...p) -> { changes, lastId }, batch([[sql, p], ...]) } (tudo async)
 //   cfg: { adminSenha, stripeChave, stripeWebhook, site }   paginas: { loja, admin } (HTML)
-import { inspecionar } from './vigia.mjs';
+import { inspecionar, DADOS_JOGO } from './vigia.mjs';
 import LOJA_EXEMPLO from './loja-exemplo.json' with { type: 'json' };
 
 const agora = () => Date.now();
@@ -93,16 +93,23 @@ function aplicarAnexo(doc, a) {
     doc['cosmetics.v1'] = JSON.stringify(c);
   }
 }
+// Rune Coin: R$ 1,00 = 1.000 RC, ou seja 1 centavo = 10 RC
+const RC_POR_CENTAVO = 10;
+const COSMETICOS = new Set(DADOS_JOGO.cosmeticos);
 const texto3 = (t) => (typeof t === 'object' && t ? { es: String(t.es ?? t.pt ?? ''), en: String(t.en ?? t.es ?? t.pt ?? ''), zh: String(t.zh ?? t.en ?? t.es ?? t.pt ?? '') } : { es: String(t ?? ''), en: String(t ?? ''), zh: String(t ?? '') });
 function validaCatalogo(c) {
-  if (!c || !Array.isArray(c.itens) || typeof c.moeda !== 'string') return 'O catálogo precisa de "moeda" e "itens".';
+  if (!c || typeof c.moeda !== 'string' || !Array.isArray(c.pacotes) || !Array.isArray(c.visuais)) return 'O catálogo precisa de "moeda", "pacotes" e "visuais".';
   const ids = new Set();
-  for (const it of c.itens) {
-    if (!it || typeof it.id !== 'string' || !/^[\w-]{1,40}$/.test(it.id) || ids.has(it.id)) return `Item com id inválido ou repetido: ${it?.id}`;
-    ids.add(it.id);
-    if (typeof it.nome !== 'string' || !it.nome) return `Item ${it.id} sem nome.`;
-    if (!Number.isInteger(it.preco) || it.preco < 100) return `Item ${it.id}: "preco" é em centavos e precisa ser pelo menos 100.`;
-    if (!limparAnexo(it.entrega)) return `Item ${it.id}: "entrega" vazia ou inválida.`;
+  const idOk = (x) => x && typeof x.id === 'string' && /^[\w-]{1,40}$/.test(x.id) && !ids.has(x.id) && ids.add(x.id);
+  for (const p of c.pacotes) {
+    if (!idOk(p)) return `Pacote com id inválido ou repetido: ${p?.id}`;
+    if (typeof p.nome !== 'string' || !p.nome) return `Pacote ${p.id} sem nome.`;
+    if (!Number.isInteger(p.preco) || p.preco < 100) return `Pacote ${p.id}: "preco" é em centavos e precisa ser pelo menos 100 (R$ 1,00).`;
+  }
+  for (const v of c.visuais) {
+    if (!idOk(v)) return `Visual com id inválido ou repetido: ${v?.id}`;
+    if (!COSMETICOS.has(v.cosmetico)) return `Visual ${v.id}: o cosmético ${v.cosmetico} não existe no jogo.`;
+    if (!Number.isInteger(v.preco) || v.preco < 1) return `Visual ${v.id}: "preco" é em Rune Coins e precisa ser pelo menos 1.`;
   }
   return null;
 }
@@ -156,11 +163,28 @@ function criarNucleo({ db, cfg, paginas = {} }) {
   }
   async function catalogo() {
     const c = await db.get("SELECT valor FROM config WHERE chave = 'loja'");
-    try { const v = c ? JSON.parse(c.valor) : LOJA_EXEMPLO; return Array.isArray(v.itens) ? v : { moeda: 'brl', itens: [] }; } catch { return { moeda: 'brl', itens: [] }; }
+    let v = LOJA_EXEMPLO;
+    try { if (c) v = JSON.parse(c.valor); } catch {}
+    return validaCatalogo(v) ? LOJA_EXEMPLO : v; // catalogo antigo ou estragado: volta ao exemplo
   }
   // contas GM (nome dourado): lista de ids guardada no config, mexida pelo painel Admin
   const gms = async () => { const c = await db.get("SELECT valor FROM config WHERE chave = 'gm'"); try { return new Set(c ? JSON.parse(c.valor) : []); } catch { return new Set(); } };
-  const exclusivos = async () => new Set((await catalogo()).itens.filter((i) => i.exclusivo).flatMap((i) => limparAnexo(i.entrega)?.cosmetics ?? []));
+  // visuais marcados como exclusivos so ficam no save de quem comprou ou ganhou (o vigia tira de quem colocar na mao)
+  const exclusivos = async () => new Set((await catalogo()).visuais.filter((v) => v.exclusivo).map((v) => v.cosmetico));
+  // ---------- Rune Coin ----------
+  const saldo = async (id) => (await db.get('SELECT saldo FROM carteira WHERE user_id = ?', id))?.saldo ?? 0;
+  const garanteCarteira = (id) => ['INSERT INTO carteira (user_id, saldo) VALUES (?, 0) ON CONFLICT DO NOTHING', [id]];
+  const mov = (id, delta, motivo, ref = null) => ['INSERT INTO extrato (user_id, delta, motivo, ref, at) VALUES (?, ?, ?, ?, ?)', [id, delta, motivo, ref, agora()]];
+  // tira RC so se tiver saldo (a conta inteira acontece num comando so, sem corrida); devolve true se tirou
+  async function debitar(id, quantia, motivo, ref) {
+    await db.batch([garanteCarteira(id)]);
+    const r = await db.run('UPDATE carteira SET saldo = saldo - ? WHERE user_id = ? AND saldo >= ?', quantia, id, quantia);
+    if (r.changes !== 1) return false;
+    await db.batch([mov(id, -quantia, motivo, ref)]);
+    return true;
+  }
+  const creditar = (id, quantia, motivo, ref) => db.batch([garanteCarteira(id), ['UPDATE carteira SET saldo = saldo + ? WHERE user_id = ?', [quantia, id]], mov(id, quantia, motivo, ref)]);
+  const fmtRC = (n) => n.toLocaleString('pt-BR');
   async function enviarCarta(userId, kind, title, body, attach) {
     const r = await db.run('INSERT INTO mail (user_id, kind, title, body, attach, at) VALUES (?, ?, ?, ?, ?, ?)',
       userId, kind, JSON.stringify(texto3(title)), JSON.stringify(texto3(body)), attach ? JSON.stringify(attach) : null, agora());
@@ -182,11 +206,10 @@ function criarNucleo({ db, cfg, paginas = {} }) {
     if (!p) return false;
     const r = await db.run("UPDATE purchases SET status = 'paga' WHERE id = ? AND status != 'paga'", p.id);
     if (r.changes !== 1) return false; // ja entregue (o Stripe repete avisos)
-    const item = (await catalogo()).itens.find((i) => i.id === p.item);
-    const entrega = limparAnexo(item?.entrega);
-    if (entrega)
-      await enviarCarta(p.user_id, 'gift', { es: `Tu compra: ${p.name}`, en: `Your purchase: ${p.name}`, zh: `你的購買：${p.name}` },
-        { es: '¡Gracias por apoyar Rune Survivors! Recoge aquí lo que compraste.', en: 'Thanks for supporting Rune Survivors! Collect your purchase here.', zh: '感謝你支持 Rune Survivors！在這裡領取你購買的物品。' }, entrega);
+    const rc = p.amount * RC_POR_CENTAVO; // pelo valor pago, nao pelo catalogo de hoje
+    await creditar(p.user_id, rc, 'compra', stripeId);
+    await enviarCarta(p.user_id, 'notice', { es: `+${fmtRC(rc)} Rune Coins`, en: `+${fmtRC(rc)} Rune Coins`, zh: `+${fmtRC(rc)} Rune Coins` },
+      { es: '¡Gracias por apoyar Rune Survivors! Tus Rune Coins ya están en tu cuenta: úsalas en la Tienda.', en: 'Thanks for supporting Rune Survivors! Your Rune Coins are in your account: spend them in the Shop.', zh: '感謝你支持 Rune Survivors！你的 Rune Coins 已經入帳，可以在商店使用。' }, null);
     return true;
   }
   async function stripe(caminho, campos) {
@@ -352,13 +375,48 @@ function criarNucleo({ db, cfg, paginas = {} }) {
     // loja
     'GET shop': async () => {
       const c = await catalogo();
-      return { ativa: !!cfg.stripeChave, moeda: c.moeda, itens: c.itens.map(({ id, nome, descricao, preco, imagem }) => ({ id, nome, descricao: descricao ?? '', preco, imagem: imagem ?? '' })) };
+      return {
+        ativa: !!cfg.stripeChave, moeda: c.moeda, rcPorReal: RC_POR_CENTAVO * 100,
+        pacotes: c.pacotes.map(({ id, nome, preco }) => ({ id, nome, preco, coins: preco * RC_POR_CENTAVO })),
+        visuais: c.visuais.map(({ id, cosmetico, preco, exclusivo }) => ({ id, cosmetico, preco, exclusivo: !!exclusivo })),
+      };
+    },
+    'GET coins': async (req) => {
+      const u = await usuarioDaSessao(req);
+      return { saldo: await saldo(u.id), extrato: await db.all('SELECT delta, motivo, ref, at FROM extrato WHERE user_id = ? ORDER BY at DESC, id DESC LIMIT 30', u.id) };
+    },
+    // comprar um visual com Rune Coin: chega no Carteiro, como presente
+    'POST shop/visual': async (req, b) => {
+      const u = await usuarioDaSessao(req);
+      const v = (await catalogo()).visuais.find((x) => x.id === b.id);
+      if (!v) falha(404, 'missing');
+      const cos = lerParte((await lerSave(u.id)).doc, 'cosmetics.v1', {});
+      if ((cos.owned ?? []).includes(v.cosmetico)) falha(409, 'owned');
+      if (!(await debitar(u.id, v.preco, 'visual', String(v.cosmetico)))) falha(402, 'saldo', { saldo: await saldo(u.id) });
+      await enviarCarta(u.id, 'gift', { es: 'Tu nuevo visual', en: 'Your new look', zh: '你的新外觀' },
+        { es: 'Recógelo aquí y póntelo en el personaje.', en: 'Collect it here and wear it on your character.', zh: '在這裡領取並裝備到角色上。' }, { cosmetics: [v.cosmetico] });
+      return { ok: true, saldo: await saldo(u.id) };
+    },
+    // passar Rune Coin para outro jogador (o "trade" da moeda)
+    'POST coins/send': async (req, b) => {
+      const u = await usuarioDaSessao(req);
+      const quantia = Number(b.quantia);
+      if (!Number.isInteger(quantia) || quantia < 1 || quantia > 1e9) falha(400, 'bad');
+      const alvo = await db.get('SELECT id, name, banned_until FROM users WHERE name = ?', String(b.para ?? ''));
+      if (!alvo || banido(alvo)) falha(404, 'missing');
+      if (alvo.id === u.id) falha(400, 'self');
+      if (!(await limitar(`rcsend:${u.id}`, 20, 36e5))) falha(429, 'slow');
+      if (!(await debitar(u.id, quantia, 'enviou', alvo.name))) falha(402, 'saldo', { saldo: await saldo(u.id) });
+      await creditar(alvo.id, quantia, 'recebeu', u.name);
+      await enviarCarta(alvo.id, 'notice', { es: `+${fmtRC(quantia)} Rune Coins de ${u.name}`, en: `+${fmtRC(quantia)} Rune Coins from ${u.name}`, zh: `來自 ${u.name} 的 +${fmtRC(quantia)} Rune Coins` },
+        { es: `${u.name} te envió ${fmtRC(quantia)} Rune Coins.`, en: `${u.name} sent you ${fmtRC(quantia)} Rune Coins.`, zh: `${u.name} 送給你 ${fmtRC(quantia)} Rune Coins。` }, null);
+      return { ok: true, saldo: await saldo(u.id), para: alvo.name };
     },
     'POST shop/checkout': async (req, b) => {
       const u = await usuarioDaSessao(req);
       if (!cfg.stripeChave) falha(503, 'shopOff');
       if (!(await limitar(`buy:${u.id}`, 10, 6e5))) falha(429, 'slow');
-      const c = await catalogo(), it = c.itens.find((i) => i.id === b.item);
+      const c = await catalogo(), it = c.pacotes.find((i) => i.id === (b.pacote ?? b.item));
       if (!it) falha(404, 'missing');
       const base = cfg.site || new URL(req.url).origin;
       const sessao = await stripe('checkout/sessions', {
@@ -367,7 +425,7 @@ function criarNucleo({ db, cfg, paginas = {} }) {
         'line_items[0][price_data][currency]': c.moeda,
         'line_items[0][price_data][unit_amount]': String(it.preco),
         'line_items[0][price_data][product_data][name]': it.nome,
-        ...(it.descricao ? { 'line_items[0][price_data][product_data][description]': it.descricao } : {}),
+        'line_items[0][price_data][product_data][description]': `Moeda virtual do jogo Rune Survivors (${(it.preco * RC_POR_CENTAVO).toLocaleString('pt-BR')} Rune Coins), só para visuais. Conta: ${u.name}`,
         client_reference_id: String(u.id),
         'metadata[user]': String(u.id), 'metadata[item]': it.id, 'metadata[conta]': u.name,
         success_url: `${base}/loja?ok=1`, cancel_url: `${base}/loja?cancelado=1`,
@@ -401,7 +459,8 @@ function criarNucleo({ db, cfg, paginas = {} }) {
         db.get('SELECT COUNT(DISTINCT user_id) n FROM suspeitas WHERE visto = 0'),
         db.all("SELECT currency moeda, COUNT(*) n, SUM(amount) total FROM purchases WHERE status = 'paga' GROUP BY currency"),
       ]);
-      return { contas: contas.n, online: online.n, hoje: hoje.n, novasHoje: novas.n, suspeitos: sus.n, vendas, lojaAtiva: !!cfg.stripeChave, webhook: !!cfg.stripeWebhook };
+      const rc = (await db.get('SELECT COALESCE(SUM(saldo), 0) n FROM carteira')).n;
+      return { contas: contas.n, online: online.n, hoje: hoje.n, novasHoje: novas.n, suspeitos: sus.n, vendas, runeCoins: rc, lojaAtiva: !!cfg.stripeChave, webhook: !!cfg.stripeWebhook };
     },
     'GET contas': async (req, b, url) => ({ contas: await db.all('SELECT id, name, created, last_seen, banned_until, ban_reason FROM users WHERE name LIKE ? ORDER BY last_seen DESC LIMIT 100', `%${url.searchParams.get('q') ?? ''}%`) }),
     'GET conta': async (req, b, url) => {
@@ -413,7 +472,8 @@ function criarNucleo({ db, cfg, paginas = {} }) {
         conta: u, rev: s.rev, gm: (await gms()).has(u.id),
         suspeitas: await db.all('SELECT at, tipo, detalhe, corrigido, visto FROM suspeitas WHERE user_id = ? ORDER BY at DESC LIMIT 100', u.id),
         personagens: Array.isArray(chars) ? chars.map((c) => ({ nome: c.name, classe: c.job, nivel: c.level ?? null, torre: c?.endless?.best ?? 0 })) : [],
-        kafra: conta?.kafra ?? 0, itens: conta?.inventory?.length ?? 0,
+        kafra: conta?.kafra ?? 0, itens: conta?.inventory?.length ?? 0, runeCoins: await saldo(u.id),
+        extrato: await db.all('SELECT delta, motivo, ref, at FROM extrato WHERE user_id = ? ORDER BY at DESC, id DESC LIMIT 50', u.id),
         compras: await db.all('SELECT name, amount, currency, status, at FROM purchases WHERE user_id = ? ORDER BY at DESC', u.id),
       };
     },
@@ -429,6 +489,15 @@ function criarNucleo({ db, cfg, paginas = {} }) {
       if (b.ligar) ids.add(id); else ids.delete(id);
       await db.run("INSERT INTO config (chave, valor) VALUES ('gm', ?) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor", JSON.stringify([...ids]));
       return { ok: true };
+    },
+    'POST coins': async (req, b) => {
+      const id = Number(b.id), delta = Number(b.delta);
+      if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 1e9) falha(400, 'bad');
+      if (!(await db.get('SELECT 1 FROM users WHERE id = ?', id))) falha(404, 'missing');
+      const motivo = `admin: ${String(b.motivo ?? '').slice(0, 80)}`;
+      if (delta > 0) await creditar(id, delta, motivo);
+      else if (!(await debitar(id, -delta, motivo))) falha(400, 'saldo', { mensagem: 'A conta não tem esse saldo.' });
+      return { ok: true, saldo: await saldo(id) };
     },
     'POST desbanir': async (req, b) => { await db.run('UPDATE users SET banned_until = NULL, ban_reason = NULL WHERE id = ?', Number(b.id)); return { ok: true }; },
     'POST senha': async (req, b) => {

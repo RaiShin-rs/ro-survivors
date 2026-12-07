@@ -7,44 +7,50 @@
     <link rel="icon" type="image/png" href="app-icons/favicon-ro-64.png" />
     <link rel="stylesheet" href="fonts/fonts.css" />
     <style>
-      :root { --blue-1: #6f8fd8; --blue-2: #3a5bb4; --blue-3: #24418e; --panel: #f6f8fd; --panel-2: #eaeff9; --line: #d3dbef; --border: #6b7ba8; --text: #24304f; --muted: #6c7896; }
+      :root { --blue-2: #3a5bb4; --blue-3: #24418e; --panel: #f6f8fd; --panel-2: #eaeff9; --line: #d3dbef; --border: #6b7ba8; --text: #24304f; --muted: #6c7896; --gold: #c98a00; }
       * { box-sizing: border-box; }
       body { margin: 0; min-height: 100vh; font-family: Nunito, 'Segoe UI', Tahoma, sans-serif; font-weight: 600; font-size: 15px; line-height: 1.5; color: var(--text);
         background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255,255,255,.6), transparent 70%), linear-gradient(180deg, #b9cdf2, #8fa8de 55%, #6b86c6) fixed; padding: 24px 16px 48px; }
-      main { max-width: 860px; margin: 0 auto; background: linear-gradient(180deg, #fdfdff, var(--panel) 60%, #eef2fa); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 50px rgba(36,65,142,.3); overflow: hidden; }
+      main { max-width: 900px; margin: 0 auto; background: linear-gradient(180deg, #fdfdff, var(--panel) 60%, #eef2fa); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 50px rgba(36,65,142,.3); overflow: hidden; }
       header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; color: #fff; background: linear-gradient(180deg, #97b1e6, #7d9ad6 45%, #5f7fc0 55%, #3a559a); }
       header h1 { margin: 0; flex: 1; font-size: 20px; font-weight: 900; text-shadow: 0 1px 0 #2f4a8a; }
-      header small { font-weight: 800; }
+      .saldo { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.18); font-weight: 900; }
+      .moeda { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 900; color: #5a3a00; background: radial-gradient(circle at 35% 30%, #fff6c8, #ffd54a 50%, #c98a00); box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); }
       article { padding: 18px 22px 24px; }
       .aviso { padding: 10px 14px; border-radius: 10px; margin: 0 0 14px; background: var(--panel-2); border: 1px solid var(--line); }
       .aviso.ok { background: #e9f8ee; border-color: #9fd6b0; }
       .aviso.erro { background: #fdecee; border-color: #eab0b8; }
-      .itens { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-      .item { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
-      .item img { width: 48px; height: 48px; image-rendering: pixelated; }
-      .item b { font-size: 16px; color: var(--blue-3); }
-      .item p { margin: 0; flex: 1; color: var(--muted); font-size: 14px; }
-      .preco { font-size: 18px; font-weight: 900; }
+      h2 { font-size: 17px; color: var(--blue-3); margin: 22px 0 4px; }
+      h2 + p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+      .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+      .card { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+      .card b { font-size: 16px; color: var(--blue-3); }
+      .card .preco { font-size: 18px; font-weight: 900; }
+      .card .rc { display: flex; align-items: center; gap: 6px; font-weight: 900; color: var(--gold); }
+      .visual img { width: 64px; height: 64px; image-rendering: pixelated; align-self: center; }
+      .visual b { text-align: center; font-size: 15px; }
+      .tag { align-self: center; font-size: 11px; font-weight: 900; color: #fff; background: #b8860b; padding: 1px 8px; border-radius: 999px; }
       button { font: inherit; font-weight: 800; color: #fff; background: linear-gradient(#a6c2f7, #6f92e0 50%, #4d6fbf); border: 1px solid #2f4a8a; border-radius: 10px; padding: 8px 16px; cursor: pointer; }
       button:disabled { opacity: .5; cursor: default; }
       button.leve { color: #2a3a6a; background: linear-gradient(#fff, #e2e8f7); border-color: #a3b2db; }
-      form { display: grid; gap: 8px; max-width: 320px; }
+      form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      form.coluna { display: grid; max-width: 320px; }
       input { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); }
-      h2 { font-size: 17px; color: var(--blue-3); margin: 22px 0 8px; }
       table { width: 100%; border-collapse: collapse; font-size: 14px; }
       td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+      td.mais { color: #1f8a46; font-weight: 900; } td.menos { color: #c0392b; font-weight: 900; }
       a { color: var(--blue-2); font-weight: 800; }
       .muted { color: var(--muted); font-size: 13px; }
     </style>
   </head>
   <body>
     <main>
-      <header><h1 data-t="titulo">Loja do Rune Survivors</h1><small id="quem"></small></header>
+      <header><h1 data-t="titulo">Loja do Rune Survivors</h1><span class="saldo" id="saldo" hidden><span class="moeda">R</span><span id="saldo-n">0</span></span><small id="quem"></small></header>
       <article>
         <div id="aviso"></div>
         <section id="entrar" hidden>
-          <p data-t="entre">Entre com a sua conta do jogo para comprar. Os itens chegam no Carteiro, dentro do jogo.</p>
-          <form id="form">
+          <p data-t="entre">Entre com a sua conta do jogo. Os visuais chegam no Carteiro, dentro do jogo.</p>
+          <form id="form" class="coluna">
             <input name="u" autocomplete="username" required minlength="3" maxlength="16" data-p="usuario" placeholder="Usuário" />
             <input name="s" type="password" autocomplete="current-password" required minlength="8" data-p="senha" placeholder="Senha" />
             <button data-t="botaoEntrar">Entrar</button>
@@ -52,12 +58,26 @@
           <p class="muted" data-t="semConta">Ainda não tem conta? Crie uma na tela inicial do jogo.</p>
         </section>
         <section id="loja" hidden>
-          <div class="itens" id="itens"></div>
+          <h2 data-t="hApoie">Apoie o jogo e ganhe Rune Coins</h2>
+          <p data-t="pApoie">R$ 1,00 = 1.000 Rune Coins. Rune Coin só compra visuais: nada que deixe o personagem mais forte.</p>
+          <div class="grade" id="pacotes"></div>
+          <h2 data-t="hVisuais">Visuais</h2>
+          <p data-t="pVisuais">Compre com Rune Coins. O visual chega no Carteiro do jogo; recolha e vista no personagem.</p>
+          <div class="grade" id="visuais"></div>
+          <h2 data-t="hEnviar">Enviar Rune Coins</h2>
+          <p data-t="pEnviar">Passe Rune Coins para outro jogador pelo nome da conta dele. Não dá para desfazer.</p>
+          <form id="enviar">
+            <input name="para" required minlength="3" maxlength="16" data-p="paraQuem" placeholder="Conta do jogador" />
+            <input name="quantia" type="number" min="1" step="1" required data-p="quantia" placeholder="Quantia" style="width:130px" />
+            <button data-t="botaoEnviar">Enviar</button>
+          </form>
+          <h2 data-t="hExtrato">Extrato de Rune Coins</h2>
+          <div id="extrato" class="muted"></div>
           <h2 data-t="minhas">Minhas compras</h2>
           <div id="compras" class="muted"></div>
           <p><button class="leve" id="sair" data-t="sair">Sair</button> <a href="./" data-t="voltar">Voltar ao jogo</a></p>
         </section>
-        <p class="muted" data-t="rodape">Pagamento processado pelo Stripe. Dúvidas: veja o aviso legal do jogo.</p>
+        <p class="muted" data-t="rodape">Pagamento processado pelo Stripe (cartão ou Pix). Dúvidas: veja o aviso legal do jogo.</p>
       </article>
     </main>
     <script>
@@ -65,31 +85,44 @@
         var EN = !/^pt/i.test(navigator.language || '');
         var T = {
           titulo: ['Loja do Rune Survivors', 'Rune Survivors Shop'],
-          entre: ['Entre com a sua conta do jogo para comprar. Os itens chegam no Carteiro, dentro do jogo.', 'Log in with your game account to buy. Items arrive at the Postman, inside the game.'],
+          entre: ['Entre com a sua conta do jogo. Os visuais chegam no Carteiro, dentro do jogo.', 'Log in with your game account. Looks arrive at the Postman, inside the game.'],
           botaoEntrar: ['Entrar', 'Log in'], semConta: ['Ainda não tem conta? Crie uma na tela inicial do jogo.', 'No account yet? Create one on the game’s title screen.'],
-          minhas: ['Minhas compras', 'My purchases'], sair: ['Sair', 'Log out'], voltar: ['Voltar ao jogo', 'Back to the game'],
-          rodape: ['Pagamento processado pelo Stripe. Dúvidas: veja o aviso legal do jogo.', 'Payments processed by Stripe. Questions: see the game’s legal notice.'],
-          usuario: ['Usuário', 'Username'], senha: ['Senha', 'Password'], comprar: ['Comprar', 'Buy'],
-          ok: ['Pagamento recebido! Abra o Carteiro no jogo para recolher a sua compra (pode levar alguns segundos).', 'Payment received! Open the Postman in the game to collect your purchase (it may take a few seconds).'],
+          hApoie: ['Apoie o jogo e ganhe Rune Coins', 'Support the game and get Rune Coins'],
+          pApoie: ['R$ 1,00 = 1.000 Rune Coins. Rune Coin só compra visuais: nada que deixe o personagem mais forte.', 'R$ 1.00 = 1,000 Rune Coins. Rune Coins only buy looks: nothing that makes your character stronger.'],
+          hVisuais: ['Visuais', 'Looks'], pVisuais: ['Compre com Rune Coins. O visual chega no Carteiro do jogo; recolha e vista no personagem.', 'Buy with Rune Coins. The look arrives at the in-game Postman; collect it and wear it.'],
+          hEnviar: ['Enviar Rune Coins', 'Send Rune Coins'], pEnviar: ['Passe Rune Coins para outro jogador pelo nome da conta dele. Não dá para desfazer.', 'Give Rune Coins to another player by their account name. This cannot be undone.'],
+          paraQuem: ['Conta do jogador', 'Player account'], quantia: ['Quantia', 'Amount'], botaoEnviar: ['Enviar', 'Send'],
+          hExtrato: ['Extrato de Rune Coins', 'Rune Coin history'], minhas: ['Minhas compras', 'My purchases'], sair: ['Sair', 'Log out'], voltar: ['Voltar ao jogo', 'Back to the game'],
+          rodape: ['Pagamento processado pelo Stripe (cartão ou Pix). Dúvidas: veja o aviso legal do jogo.', 'Payments processed by Stripe. Questions: see the game’s legal notice.'],
+          usuario: ['Usuário', 'Username'], senha: ['Senha', 'Password'], comprar: ['Comprar', 'Buy'], apoiar: ['Apoiar', 'Support'],
+          ok: ['Pagamento recebido! As Rune Coins entram na sua conta em alguns segundos (recarregue a página).', 'Payment received! Your Rune Coins arrive in a few seconds (reload the page).'],
           cancelado: ['Compra cancelada. Nada foi cobrado.', 'Purchase cancelled. You were not charged.'],
-          desligada: ['A loja ainda não está aberta.', 'The shop is not open yet.'],
+          desligada: ['A compra de Rune Coins ainda não está aberta.', 'Buying Rune Coins is not open yet.'],
           erroLogin: ['Usuário ou senha incorretos.', 'Wrong username or password.'],
           erro: ['Não foi possível falar com o servidor. Tente de novo.', 'Could not reach the server. Try again.'],
           banida: ['Esta conta está bloqueada.', 'This account is blocked.'],
-          nenhuma: ['Nenhuma compra ainda.', 'No purchases yet.'], conta: ['Conta: ', 'Account: '],
+          semSaldo: ['Rune Coins insuficientes.', 'Not enough Rune Coins.'], jaTem: ['Você já tem esse visual.', 'You already own this look.'],
+          comprouVisual: ['Comprado! Abra o Carteiro no jogo para recolher.', 'Bought! Open the Postman in the game to collect it.'],
+          confirmaVisual: ['Comprar {n} por {p} Rune Coins?', 'Buy {n} for {p} Rune Coins?'],
+          confirmaEnvio: ['Enviar {p} Rune Coins para {n}? Não dá para desfazer.', 'Send {p} Rune Coins to {n}? This cannot be undone.'],
+          enviado: ['Enviado para {n}.', 'Sent to {n}.'], semConta2: ['Não achei essa conta.', 'Account not found.'], voce: ['Não dá para enviar para você mesmo.', 'You cannot send to yourself.'],
+          devagar: ['Muitas tentativas. Espere um pouco.', 'Too many attempts. Wait a little.'],
+          exclusivo: ['Exclusivo', 'Exclusive'], nenhuma: ['Nada ainda.', 'Nothing yet.'], conta: ['Conta: ', 'Account: '],
           paga: ['paga', 'paid'], expirada: ['expirada', 'expired'],
+          m_compra: ['compra', 'purchase'], m_visual: ['visual', 'look'], m_enviou: ['enviou para', 'sent to'], m_recebeu: ['recebeu de', 'received from'],
         };
-        var t = function (k) { return T[k][EN ? 1 : 0]; };
+        var t = function (k, v) { var s = T[k][EN ? 1 : 0]; for (var x in v || {}) s = s.replace('{' + x + '}', v[x]); return s; };
         document.documentElement.lang = EN ? 'en' : 'pt-BR';
         document.title = t('titulo');
         document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.dataset.t); });
         document.querySelectorAll('[data-p]').forEach(function (e) { e.placeholder = t(e.dataset.p); });
         var CHAVE = 'ro-survivors-session'; // a mesma do jogo: quem ja entrou no jogo ja esta logado aqui
-        var sessao = null;
+        var sessao = null, saldoAtual = 0, nomes = {};
         try { sessao = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) {}
         var $ = function (id) { return document.getElementById(id); };
         var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-        function aviso(txt, tipo) { $('aviso').innerHTML = txt ? '<div class="aviso ' + (tipo || '') + '">' + esc(txt) + '</div>' : ''; }
+        var num = function (n) { return Number(n).toLocaleString(EN ? 'en' : 'pt-BR'); };
+        function aviso(txt, tipo) { $('aviso').innerHTML = txt ? '<div class="aviso ' + (tipo || '') + '">' + esc(txt) + '</div>' : ''; if (txt) scrollTo(0, 0); }
         function api(metodo, caminho, corpo) {
           var h = {};
           if (corpo) h['content-type'] = 'application/json';
@@ -98,34 +131,57 @@
             return r.json().catch(function () { return {}; }).then(function (o) { if (!r.ok) { var e = new Error(o.error || r.status); e.code = o.error; e.status = r.status; throw e; } return o; });
           });
         }
+        function falhou(e) {
+          if (e.status === 401 || e.code === 'banned') { localStorage.removeItem(CHAVE); sessao = null; mostrarEntrar(); }
+          aviso(e.code === 'banned' ? t('banida') : e.code === 'saldo' ? t('semSaldo') : e.code === 'owned' ? t('jaTem') : e.code === 'self' ? t('voce') : e.code === 'missing' ? t('semConta2') : e.code === 'slow' ? t('devagar') : t('erro'), 'erro');
+        }
         function dinheiro(v, m) { try { return (v / 100).toLocaleString(EN ? 'en' : 'pt-BR', { style: 'currency', currency: m.toUpperCase() }); } catch (e) { return (v / 100).toFixed(2) + ' ' + m; } }
         var q = new URLSearchParams(location.search);
         if (q.get('ok')) aviso(t('ok'), 'ok');
         if (q.get('cancelado')) aviso(t('cancelado'));
-        function mostrarEntrar() { $('entrar').hidden = false; $('loja').hidden = true; $('quem').textContent = ''; }
+        // nomes dos visuais vem do proprio jogo
+        var manifesto = fetch('assets/manifest.json').then(function (r) { return r.json(); }).then(function (m) { nomes = m.items || {}; }).catch(function () {});
+        function mostrarEntrar() { $('entrar').hidden = false; $('loja').hidden = true; $('saldo').hidden = true; $('quem').textContent = ''; }
+        function atualizarSaldo(n) { saldoAtual = n; $('saldo-n').textContent = num(n); $('saldo').hidden = false; }
+        function carregarCarteira() {
+          api('GET', 'coins').then(function (r) {
+            atualizarSaldo(r.saldo);
+            $('extrato').innerHTML = r.extrato.length ? '<table>' + r.extrato.map(function (x) {
+              var m = T['m_' + x.motivo] ? t('m_' + x.motivo) : x.motivo, ref = x.motivo === 'enviou' || x.motivo === 'recebeu' ? ' ' + esc(x.ref || '') : x.motivo === 'visual' ? ' · ' + esc((nomes[x.ref] || {}).name || '#' + x.ref) : '';
+              return '<tr><td>' + new Date(x.at).toLocaleString() + '</td><td>' + esc(m) + ref + '</td><td class="' + (x.delta > 0 ? 'mais' : 'menos') + '">' + (x.delta > 0 ? '+' : '') + num(x.delta) + '</td></tr>';
+            }).join('') + '</table>' : t('nenhuma');
+          }, falhou);
+        }
         function mostrarLoja() {
           $('entrar').hidden = true; $('loja').hidden = false; $('quem').textContent = t('conta') + sessao.name;
-          api('GET', 'shop').then(function (l) {
-            if (!l.ativa) aviso(t('desligada'));
-            $('itens').innerHTML = l.itens.map(function (it) {
-              return '<div class="item">' + (it.imagem ? '<img src="' + esc(it.imagem) + '" alt="">' : '') + '<b>' + esc(it.nome) + '</b><p>' + esc(it.descricao) +
-                '</p><span class="preco">' + dinheiro(it.preco, l.moeda) + '</span><button data-item="' + esc(it.id) + '"' + (l.ativa ? '' : ' disabled') + '>' + t('comprar') + '</button></div>';
+          carregarCarteira();
+          Promise.all([api('GET', 'shop'), manifesto]).then(function (res) {
+            var l = res[0];
+            if (!l.ativa) $('pacotes').insertAdjacentHTML('beforebegin', '<div class="aviso">' + esc(t('desligada')) + '</div>');
+            $('pacotes').innerHTML = l.pacotes.map(function (p) {
+              return '<div class="card"><b>' + esc(p.nome) + '</b><span class="rc"><span class="moeda">R</span>' + num(p.coins) + '</span><span class="preco">' + dinheiro(p.preco, l.moeda) + '</span><button data-pacote="' + esc(p.id) + '"' + (l.ativa ? '' : ' disabled') + '>' + t('apoiar') + '</button></div>';
             }).join('');
-            $('itens').querySelectorAll('[data-item]').forEach(function (b) {
+            $('visuais').innerHTML = l.visuais.map(function (v) {
+              var nome = (nomes[v.cosmetico] || {}).name || '#' + v.cosmetico;
+              return '<div class="card visual"><img src="assets/items/' + v.cosmetico + '.png" alt="">' + (v.exclusivo ? '<span class="tag">' + t('exclusivo') + '</span>' : '') + '<b>' + esc(nome) + '</b><span class="rc" style="align-self:center"><span class="moeda">R</span>' + num(v.preco) + '</span><button data-visual="' + esc(v.id) + '" data-nome="' + esc(nome) + '" data-preco="' + v.preco + '">' + t('comprar') + '</button></div>';
+            }).join('');
+            $('pacotes').querySelectorAll('[data-pacote]').forEach(function (b) {
+              b.onclick = function () { b.disabled = true; api('POST', 'shop/checkout', { pacote: b.dataset.pacote }).then(function (r) { location.href = r.url; }, function (e) { b.disabled = false; falhou(e); }); };
+            });
+            $('visuais').querySelectorAll('[data-visual]').forEach(function (b) {
               b.onclick = function () {
+                if (Number(b.dataset.preco) > saldoAtual) return aviso(t('semSaldo'), 'erro');
+                if (!confirm(t('confirmaVisual', { n: b.dataset.nome, p: num(b.dataset.preco) }))) return;
                 b.disabled = true;
-                api('POST', 'shop/checkout', { item: b.dataset.item }).then(function (r) { location.href = r.url; }, function (e) {
-                  b.disabled = false;
-                  if (e.status === 401) { localStorage.removeItem(CHAVE); sessao = null; mostrarEntrar(); } else aviso(e.code === 'banned' ? t('banida') : t('erro'), 'erro');
-                });
+                api('POST', 'shop/visual', { id: b.dataset.visual }).then(function (r) { b.disabled = false; atualizarSaldo(r.saldo); aviso(t('comprouVisual'), 'ok'); carregarCarteira(); }, function (e) { b.disabled = false; falhou(e); });
               };
             });
-          }, function () { aviso(t('erro'), 'erro'); });
+          }, falhou);
           api('GET', 'shop/purchases').then(function (r) {
             $('compras').innerHTML = r.compras.length ? '<table>' + r.compras.map(function (c) {
               return '<tr><td>' + new Date(c.at).toLocaleDateString() + '</td><td>' + esc(c.name) + '</td><td>' + dinheiro(c.amount, c.currency) + '</td><td>' + esc(T[c.status] ? t(c.status) : c.status) + '</td></tr>';
             }).join('') + '</table>' : t('nenhuma');
-          }, function (e) { if (e.status === 401 || e.code === 'banned') { localStorage.removeItem(CHAVE); sessao = null; mostrarEntrar(); if (e.code === 'banned') aviso(t('banida'), 'erro'); } });
+          }, function () {});
         }
         $('form').onsubmit = function (ev) {
           ev.preventDefault();
@@ -135,7 +191,15 @@
             localStorage.setItem(CHAVE, JSON.stringify(sessao));
             aviso('');
             mostrarLoja();
-          }, function (e) { aviso(e.code === 'wrong' ? t('erroLogin') : e.code === 'banned' ? t('banida') : t('erro'), 'erro'); });
+          }, function (e) { aviso(e.code === 'wrong' ? t('erroLogin') : e.code === 'banned' ? t('banida') : e.code === 'slow' ? t('devagar') : t('erro'), 'erro'); });
+        };
+        $('enviar').onsubmit = function (ev) {
+          ev.preventDefault();
+          var f = new FormData(ev.target), para = String(f.get('para')).trim(), quantia = Math.floor(Number(f.get('quantia')));
+          if (!(quantia > 0)) return;
+          if (quantia > saldoAtual) return aviso(t('semSaldo'), 'erro');
+          if (!confirm(t('confirmaEnvio', { n: para, p: num(quantia) }))) return;
+          api('POST', 'coins/send', { para: para, quantia: quantia }).then(function (r) { atualizarSaldo(r.saldo); aviso(t('enviado', { n: r.para }), 'ok'); ev.target.reset(); carregarCarteira(); }, falhou);
         };
         $('sair').onclick = function () { api('POST', 'logout', {}).catch(function () {}); localStorage.removeItem(CHAVE); sessao = null; mostrarEntrar(); };
         if (sessao && sessao.token) mostrarLoja(); else mostrarEntrar();
