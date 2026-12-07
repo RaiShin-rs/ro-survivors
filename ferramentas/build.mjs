@@ -43,7 +43,7 @@ if (!offline) {
 }
 if (offline) {
   // sem servidor nao ha conta: so a aba Convidado
-  trocar('index.html', '    <script type="module"', '    <style>[data-sp-tab="login"],[data-sp-tab="register"]{display:none!important}</style>\n    <script type="module"');
+  trocar('index.html', '    <script type="module"', '    <style>[data-sp-tab="login"],[data-sp-tab="register"],#pb-register{display:none!important}</style>\n    <script type="module"');
 }
 trocar('talents.html', './src/paginas/talentos.js', './build/talentos.js');
 const tipo = offline ? 'offline, sem Admin' : comAdmin ? 'online, com Admin' : 'online, sem Admin';
