@@ -11,7 +11,7 @@ OUT=../saida
 rm -rf "$OUT" obj && mkdir -p "$OUT" obj/classes
 "$BT/aapt2" compile --dir res -o obj/res.zip
 "$BT/aapt2" link -o obj/casca.apk -I "$PLAT/android.jar" --manifest AndroidManifest.xml obj/res.zip \
-  --min-sdk-version 21 --target-sdk-version 34 --version-code "${VERSAO_CODIGO:-4}" --version-name "${VERSAO:-1.3}"
+  --min-sdk-version 21 --target-sdk-version 34 --version-code "${VERSAO_CODIGO:-5}" --version-name "${VERSAO:-1.4}"
 javac -nowarn -source 8 -target 8 -bootclasspath "$PLAT/android.jar" -d obj/classes $(find src -name '*.java')
 "$BT/d8" --release --min-api 21 --lib "$PLAT/android.jar" --output obj $(find obj/classes -name '*.class')
 (cd obj && zip -q casca.apk classes.dex)
