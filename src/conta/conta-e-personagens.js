@@ -639,7 +639,20 @@ function RI(a, e) {
   }
   return t;
 }
+// 2º job que ja tem arvore de talentos: o personagem passa a ser dessa classe (como os de 2º job criados no dev),
+// com o Job Lv recomecando do 1 para encher os pontos da arvore nova; "promotion" continua marcando que subiu de job
+const temArvore = (id) => Object.values(TALENTS).some((t) => t.job === id);
+function virarSegundoJob(a, id) {
+  a.job = id;
+  a.promotion = id;
+  a.jobLevel = 1;
+  a.jobExp = 0;
+}
 function BI(a) {
+  if (a.promotion && a.promotion !== a.job && temArvore(a.promotion) && jobInfo(a.promotion).base === a.job) {
+    a = { ...a };
+    virarSegundoJob(a, a.promotion);
+  }
   const e = {
     ...a,
     job: a.job === "novice" ? "swordsman" : a.job,
@@ -680,7 +693,7 @@ function BI(a) {
   if (FQ(e.job, e.jobLevel, e.talents) || !HQ(e.talents)) {
     e.talents = validateTalents(Object.entries(e.talents), e.job, e.jobLevel, e.spec);
   }
-  if (e.promotion && !promotionsFor(e.job).some((n) => n.id === e.promotion)) {
+  if (e.promotion && e.promotion !== e.job && !promotionsFor(e.job).some((n) => n.id === e.promotion)) {
     delete e.promotion;
   }
   if (cU(e.level, e.stats) < 0) {
@@ -756,9 +769,16 @@ function OI(a, e = false, t = yJ()) {
   };
 }
 function Aw(a, e) {
-  return e && !promotionsFor(a.job).some((t) => t.id === e)
-    ? false
-    : (e ? (a.promotion = e) : delete a.promotion, saveCharacter(a), true);
+  if (e && !promotionsFor(a.job).some((t) => t.id === e)) return false;
+  if (e && temArvore(e)) virarSegundoJob(a, e);
+  else if (e) a.promotion = e;
+  else {
+    if (a.promotion && a.promotion === a.job) a.job = jobInfo(a.job).base; // voltar ao 1º job (ferramenta de GM)
+    delete a.promotion;
+    a.talents = RI(a.talents, a.job);
+  }
+  saveCharacter(a);
+  return true;
 }
 function Oc(a) {
   const e = jobInfo(a.job);
@@ -804,8 +824,10 @@ function normalizeTalents(a) {
     }
 }
 const Sb = 200;
+// Job Lv parado depois de subir de job, menos quando o 2º job tem arvore propria (ai o Job Lv dele sobe)
+const jobParado = (a) => !!a.promotion && a.promotion !== a.job;
 function vg(a) {
-  return a.promotion ? 0 : a.jobLevel;
+  return jobParado(a) ? 0 : a.jobLevel;
 }
 function maxJobLevel(a) {
   return XK[jobInfo(a).rank ?? 1];
@@ -1232,7 +1254,7 @@ function grantRunRewards(a, e) {
   const n = Math.round(e.baseExp),
     level = a.level;
   [a.level, a.exp] = Qu(a.level, a.exp, n, NQ, MAX_BASE_LEVEL);
-  const i = a.promotion ? 0 : Math.round(e.jobExp);
+  const i = jobParado(a) ? 0 : Math.round(e.jobExp);
   if (!e.skipped) {
     record.totalTime = (record.totalTime ?? 0) + Math.floor(e.time);
   }

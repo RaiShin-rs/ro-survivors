@@ -153,7 +153,7 @@ function LG(a, e) {
       byId("cp-exp-fill").style.width = I ? "100%" : `${(character.exp / P) * 100}%`;
       byId("cp-exp-text").textContent = I ? translate("Nivel máximo") : `${character.exp} / ${P} EXP`;
       byId("cp-job-level").textContent = `Job Lv ${vg(character)}`;
-      const X = !!character.promotion,
+      const X = !!character.promotion && character.promotion !== character.job,
         Z = !X && character.jobLevel >= maxJobLevel(character.job),
         ae = VQ(character.jobLevel);
       byId("cp-job-exp-fill").style.width = X ? "0%" : Z ? "100%" : `${(character.jobExp / ae) * 100}%`;
