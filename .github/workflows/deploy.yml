@@ -1,0 +1,49 @@
+# Coloca o site no ar sozinho a cada envio para o main: compila e manda para a VPS so o que mudou.
+# As imagens e sons (assets/) nao passam por aqui: ficam na VPS e so mudam quando alguem sobe na mao.
+# Precisa destes segredos no GitHub (Settings > Secrets and variables > Actions):
+#   VPS_HOST   endereco da VPS        VPS_USER   usuario de deploy (ex.: rune)
+#   VPS_CHAVE  chave SSH privada desse usuario (so para o deploy)
+# Enquanto eles nao existirem, o deploy so avisa e nao faz nada.
+name: deploy
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['android/**', 'docs/**', '**.md']
+  workflow_dispatch:
+concurrency: deploy
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tem os segredos?
+        id: cfg
+        env: { H: '${{ secrets.VPS_HOST }}' }
+        run: |
+          if [ -n "$H" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Deploy desligado (faltam os segredos VPS_HOST, VPS_USER e VPS_CHAVE)"; fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ok
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ok
+        with: { node-version: 24 }
+      - name: Compilar
+        if: steps.cfg.outputs.ok
+        run: |
+          npm install --no-audit --no-fund
+          node servidor/teste.mjs
+          npm run build
+      - name: Enviar para a VPS
+        if: steps.cfg.outputs.ok
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USR: ${{ secrets.VPS_USER }}
+          CHAVE: ${{ secrets.VPS_CHAVE }}
+        run: |
+          install -m 600 /dev/null ~/chave && printf '%s\n' "$CHAVE" > ~/chave
+          mkdir -p ~/.ssh && ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+          SSH="ssh -i $HOME/chave"
+          # o jogo (sem assets/, que fica na VPS) e o servidor (sem os dados)
+          rsync -az --delete --exclude assets/ -e "$SSH" dist/ "$USR@$HOST:/srv/rune/jogo/dist/"
+          rsync -az --delete --exclude dados/ -e "$SSH" servidor/ "$USR@$HOST:/srv/rune/jogo/servidor/"
+          # reinicia so se o servidor mudou (o site em si nao precisa)
+          if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q '^servidor/'; then $SSH "$USR@$HOST" 'sudo systemctl restart rune-survivors'; fi

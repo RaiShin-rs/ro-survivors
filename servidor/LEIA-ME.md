@@ -76,6 +76,22 @@ journalctl -u rune-survivors -f      # ver o log
 
 O Caddy pega o certificado sozinho. Instale (`sudo apt install caddy`), troque o domínio em `exemplos/Caddyfile`, copie para `/etc/caddy/Caddyfile` e rode `sudo systemctl reload caddy`. O domínio precisa apontar (registro A) para o IP da VPS.
 
+## 2b. Atualização automática pelo GitHub
+
+Toda vez que alguém manda uma mudança para o `main`, o GitHub compila e envia para a VPS só o que mudou (`.github/workflows/deploy.yml`). As imagens e sons (`dist/assets/`) não vão por aí: suba uma vez na mão (`rsync -az dist/assets/ rune@VPS:/srv/rune/jogo/dist/assets/`) e de novo só quando mudarem.
+
+Na VPS, uma vez:
+
+```
+sudo -u rune mkdir -p /srv/rune/.ssh
+sudo -u rune ssh-keygen -t ed25519 -N "" -C deploy-github -f /srv/rune/.ssh/deploy
+sudo -u rune sh -c 'cat /srv/rune/.ssh/deploy.pub >> /srv/rune/.ssh/authorized_keys'
+echo 'rune ALL=(root) NOPASSWD: /usr/bin/systemctl restart rune-survivors' | sudo tee /etc/sudoers.d/rune-deploy
+sudo cat /srv/rune/.ssh/deploy      # esta é a chave privada: vai só para o segredo do GitHub
+```
+
+No GitHub do projeto: **Settings → Secrets and variables → Actions → New repository secret**, crie `VPS_HOST` (IP ou domínio da VPS), `VPS_USER` (`rune`) e `VPS_CHAVE` (o conteúdo da chave privada acima). Depois disso, cada envio para o `main` coloca o site no ar em uns 2 minutos. Sem os segredos, o deploy só avisa e não faz nada.
+
 ## 3. Stripe
 
 1. Crie a conta em stripe.com e ative os pagamentos (dados da empresa/pessoa e conta bancária).
