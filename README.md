@@ -1,117 +1,115 @@
-# Rune Survivors: código-fonte reconstruído
+# Rune Survivors：重建版原始碼
 
-Este projeto é o código do jogo remontado a partir da versão compilada (a que o site servia), em arquivos legíveis,
-separados por sistema, com nomes de verdade onde foi possível. É a mesma versão do **Rune Survivors (Admin)** offline:
-modo dev do autor ligado, painel Admin, servidor local embutido (Joalheiro, Torre sem Fim, Presets e Festival
-funcionando sem internet).
-##
+本專案是從編譯版本（網站曾提供的版本）重建的遊戲原始碼，依系統拆成易讀的檔案，
+並盡可能恢復原本的名稱。它與離線版的 **Rune Survivors（管理員版）** 相同：
+作者開發模式已啟用，包含管理員面板、內建的本機伺服器，以及珠寶商、無盡之塔、預設組合與節慶
+等不需網路即可使用的功能。
 
-O site encerrou em 2 de dezembro de 2026.
+網站已於 2026 年 12 月 2 日關閉。
 
+## 從原始碼遊玩（Windows）
 
-## Jogar a partir do código (Windows)
+1. 安裝 **Node.js**（LTS 版本）：https://nodejs.org
+2. 圖片與音效（`assets` 資料夾，約 280 MB）不包含在此壓縮檔中。請將現有遊戲資料夾
+   （例如 `Rune Survivors (Admin)` 或其中的 `jogo` 資料夾）拖到 **`copiar-assets.bat`** 上。
+3. 開啟 **`Jogar (codigo-fonte).bat`**。遊戲會在 http://localhost:8130 開啟。
 
-1. Instale o **Node.js** (versão LTS): https://nodejs.org
-2. As imagens e sons (pasta `assets`, uns 280 MB) não vêm neste zip. Arraste a pasta do jogo que você já tem
-   (por exemplo `Rune Survivors (Admin)` ou a pasta `jogo` dentro dela) em cima do **`copiar-assets.bat`**.
-3. Abra o **`Jogar (codigo-fonte).bat`**. O jogo abre em http://localhost:8130.
+存檔位於瀏覽器中，並依網址區分：透過 `localhost:8130` 開始遊戲時會是新的角色列表。
+若要帶入原有存檔，請在原版遊戲的管理員面板中使用 **匯出存檔**，再在此處使用 **匯入存檔**。
 
-O save fica no navegador e é separado por endereço: o jogo em `localhost:8130` começa sem personagens.
-Para trazer os seus, use **Exportar save** no painel Admin do jogo de sempre e **Importar save** aqui.
+非 Windows 系統：在專案資料夾執行 `node ferramentas/servir.mjs` 即可達到相同效果。
 
-Sem Windows: `node ferramentas/servir.mjs` na pasta do projeto faz o mesmo.
+## Android App（APK）
 
-## App para Android (APK)
+`android/` 資料夾包含一個透過 WebView 開啟遊戲的小型 App，所有檔案都會封裝在 APK 中：
+安裝後即可遊玩，不需要伺服器或網路。存檔會保存在 App 內。
 
-A pasta `android/` tem um app pequeno que abre o jogo num WebView, com todos os arquivos dentro do APK:
-instala e joga, sem servidor e sem internet. O save fica guardado no próprio app.
+- 每次修改 `android/` 時，GitHub Actions 都會編譯 App 應用程式殼層並在模擬器中測試
+  （結果會推送到 `apk-build` 分支）。
+- 最終 APK（包含 `assets` 資料夾）可透過 `android/montar-apk.sh` 建置（需要 Java 與 `zip`）。
+- 務必使用相同的簽章金鑰簽署：若更換金鑰，手機將無法更新 App，也可能遺失存檔。
 
-- O GitHub Actions compila a casca do app e testa num emulador a cada mudança em `android/`
-  (o resultado vai para o branch `apk-build`).
-- O APK final, com a pasta `assets`, é montado com `android/montar-apk.sh` (precisa de Java e `zip`).
-- Assine sempre com a mesma chave: com outra, o celular não atualiza o app e o save se perde.
+## 建置編譯版本（選用）
 
-## Gerar a versão compilada (opcional)
-
-O código roda direto no navegador, sem compilar. Para gerar uma versão empacotada e minificada como a original:
+原始碼不需編譯即可直接在瀏覽器執行。若要產生與原版相同的打包與壓縮版本：
 
 ```
 npm install
-npm run build          (dist/: site online dos jogadores, com login, save na nuvem e loja; SEM o painel Admin local)
-npm run build:teste    (dist-teste/: site online de teste, COM o painel Admin local)
-npm run build:offline  (dist-offline/: sem servidor, para o APK e o pacote do PC)
-npm run servidor       (roda o servidor do jogo; veja servidor/LEIA-ME.md)
+npm run build          (dist/：玩家使用的線上網站，包含登入、雲端存檔與商店；不含本機管理員面板)
+npm run build:teste    (dist-teste/：測試用線上網站，包含本機管理員面板)
+npm run build:offline  (dist-offline/：離線版本，用於 APK 與 Windows 套件)
+npm run servidor       (啟動遊戲伺服器；請參閱 servidor/LEIA-ME.md)
 ```
 
-## Como o projeto está organizado
+## 專案結構
 
 ```
-index.html, talents.html   páginas do jogo (o código entra por src/main.js e src/paginas/talentos.js)
-estilos/jogo.css           todo o visual das telas
-admin/admin.js             painel Admin (criar itens, editar atributos, liberar fases...)
-src/                       o jogo
-  main.js                  ponto de entrada: carrega tudo na mesma ordem do jogo original
-  _ordem/                  índices que fixam essa ordem (não mexa na ordem das linhas)
-  motor/                   carregamento de recursos, sprites, câmera, controle por toque, PNG
-  dados/                   itens, cartas, monstros, classes, poções, fases e save
-  habilidades/             as skills de cada classe (tipos: projétil, zona, pulso...)
-  talentos/                árvores de talento por classe
-  partida/  fases/  monstros/  entidades/  efeitos/   o jogo em si
+index.html, talents.html   遊戲頁面（程式從 src/main.js 與 src/paginas/talentos.js 載入）
+estilos/jogo.css           所有遊戲畫面與介面樣式
+admin/admin.js             管理員面板（建立物品、編輯屬性、解鎖關卡…）
+src/                       遊戲程式
+  main.js                  進入點：依照原版順序載入所有內容
+  _ordem/                  固定載入順序的索引（請勿調整程式行的順序）
+  motor/                   資源載入、Sprite、鏡頭、觸控操作、PNG
+  dados/                   物品、卡片、怪物、職業、藥水、關卡與存檔
+  habilidades/             各職業技能（投射物、區域、脈衝…）
+  talentos/                各職業的天賦樹
+  partida/  fases/  monstros/  entidades/  efeitos/   遊戲本體
   interface/  praca/  npcs/  joias/  torre/  wiki/  conquistas/  pets/  historia/
-  conta/  rede/            contas, personagens e conversa com o servidor
-  offline/servidor-local.js   o "servidor" que roda dentro do navegador (para funcionar sem internet)
-  admin/                   ponte entre o jogo e o painel Admin
-  seguranca/               proteções do jogo original (anti-bot, caixa-preta de partidas)
-  i18n/                    traduções (o jogo foi escrito em espanhol; inglês, português, japonês e chinês)
-  novidades/               telas de novidades (os textos também estão em docs/novidades/*.md)
-vendor/                    bibliotecas que estavam dentro do jogo: three.js r171, pixi.js 8.22.0 e ajudantes do Vite
-ferramentas/               servidor local, build, conversor de sprites e o registro da reconstrução
-docs/novidades/            o changelog completo do jogo (espanhol, inglês, chinês)
+  conta/  rede/            帳號、角色與伺服器通訊
+  offline/servidor-local.js   瀏覽器內的「伺服器」（支援離線使用）
+  admin/                   管理員面板與遊戲之間的橋接
+  seguranca/               原版遊戲防護機制（防機器人、對局資料完整性）
+  i18n/                    翻譯（遊戲原以西班牙文撰寫；支援英文、葡萄牙文、日文與中文）
+  novidades/               最新消息畫面（文字也在 docs/novidades/*.md）
+vendor/                    原遊戲使用的函式庫：three.js r171、pixi.js 8.22.0 與 Vite 輔助工具
+ferramentas/               本機伺服器、建置、Sprite 轉換器與重建紀錄
+docs/novidades/            完整的遊戲更新紀錄（西班牙文、英文、中文）
 ```
 
-Algumas chaves úteis:
+一些實用資訊：
 
-- Modo dev do autor: `let devMode = true;` em `src/dados/fases-e-save.js`.
-- Painel Admin: a linha `<script src="admin/admin.js">` no `index.html`.
-- Itens: `defineItem(id, slot, cartas, [bônus])` em `src/dados/itens.js`.
+- 作者開發模式：在 `src/dados/fases-e-save.js` 設定 `let devMode = true;`。
+- 管理員面板：`index.html` 中的 `<script src="admin/admin.js">`。
+- 物品：在 `src/dados/itens.js` 使用 `defineItem(id, slot, cartas, [加成])`。
 
-## Sobre os nomes
+## 關於名稱恢復
 
-A compilação apaga os nomes originais (sobra `Qa`, `t`, `e`...). Eles foram recuperados assim:
+編譯過程會移除原始名稱（只剩 `Qa`、`t`、`e` 等）。名稱的恢復方式如下：
 
-- **Glossário manual**: as funções e variáveis mais usadas do jogo, lidas uma a uma (`loadAccount`, `openJeweler`, `translate`...).
-- **Automático**: classes das bibliotecas, chaves de objetos (`const {text, apply} = ...`), `new Container()` → `container`,
-  `byId("npc-options")` → `npcOptionsEl`, `for (const monster of monsters)` e parecidos.
-- O que não teve pista segura ficou com o nome curto da compilação. Trocar nome nunca mudou o comportamento:
-  cada troca foi checada contra conflito de escopo, e o jogo foi testado depois.
+- **手動詞彙表**：逐一讀取遊戲中最常使用的函式與變數（`loadAccount`、`openJeweler`、`translate` 等）。
+- **自動辨識**：函式庫類別、物件鍵（`const {text, apply} = ...`），以及將 `new Container()` 改為 `container`、
+  `byId("npc-options")` 改為 `npcOptionsEl`、`for (const monster of monsters)` 等類似模式。
+- 若無法確認名稱，就保留編譯版本的簡短名稱。重新命名後，遊戲行為未發生變化：
+  每次更名都會檢查作用域衝突，並在完成後測試遊戲。
 
-Também foram desfeitos os atalhos do minificador (`a(), b()` → duas linhas; `x && f()` → `if (x) f()`; `!0` → `true`).
-Os comentários originais não existem mais e não voltam. `ferramentas/reconstrucao/nomes.json` liga cada nome da versão
-compilada ao nome novo, útil para comparar com o jogo original.
+程式也已還原壓縮工具移除的簡寫（`a(), b()` → 兩行程式；`x && f()` → `if (x) f()`；`!0` → `true`）。
+原始註解已不存在，無法復原。`ferramentas/reconstrucao/nomes.json` 對應編譯版本的名稱與新名稱，
+可用來與原版遊戲比對。
 
-## Sprites novos (chapéus e outros)
+## 新增 Sprite（帽子等）
 
-`ferramentas/sprites/spr-para-jogo.mjs` converte `.spr` + `.act` do Ragnarok para o formato do jogo:
+`ferramentas/sprites/spr-para-jogo.mjs` 可將 Ragnarok 的 `.spr` 與 `.act` 轉換成遊戲格式：
 
 ```
 node ferramentas/sprites/spr-para-jogo.mjs chapeu.spr chapeu.act assets/parts/equip/acc_5086_m --parte
 ```
 
-Para um chapéu novo (exemplo: item 5086):
+新增帽子範例（物品 5086）：
 
-1. Converta o sprite masculino e o feminino com `--parte` para `assets/parts/equip/acc_5086_m` e `acc_5086_f`.
-2. Em `assets/manifest.json`, em `equipment.headgear`, acrescente
+1. 使用 `--parte` 分別轉換男性與女性 Sprite，儲存到 `assets/parts/equip/acc_5086_m` 與 `acc_5086_f`。
+2. 在 `assets/manifest.json` 的 `equipment.headgear` 中加入
    `"5086": {"m": "parts/equip/acc_5086_m.json", "f": "parts/equip/acc_5086_f.json"}`
-   e em `items` o nome, o ícone (`items/5086.png`) e a descrição.
-3. Em `src/dados/itens.js`, acrescente `defineItem(5086, "head_mid", 0, [ ...bônus ])`
-   (`head_top`, `head_mid` ou `head_low`, conforme onde o chapéu fica).
+   ，並在 `items` 中加入名稱、圖示（`items/5086.png`）與說明。
+3. 在 `src/dados/itens.js` 中加入 `defineItem(5086, "head_mid", 0, [ ...加成 ])`
+   （依帽子位置選擇 `head_top`、`head_mid` 或 `head_low`）。
 
-Sem `--parte` sai uma imagem colorida comum, como a dos monstros (`assets/sprites/`).
-O conversor foi testado com arquivos `.spr`/`.act` montados no teste; ainda não com arquivos do Ragnarok de verdade.
+不加 `--parte` 時會輸出一般彩色圖片，與怪物使用的圖片相同（位於 `assets/sprites/`）。
+轉換器已使用測試用的 `.spr`／`.act` 檔案驗證；尚未使用真正的 Ragnarok 檔案進行測試。
 
-## Como foi testado
+## 測試方式
 
-Rodando a partir deste código, em navegador de celular simulado, foram conferidos: o jogo abre, o painel Admin cria
-itens (com o editor de atributos), Joalheiro (criar, engastar, tirar, quebrar), talentos de outro ramo, Presets,
-Festival (bolinhas e recompensas), Torre sem Fim offline, e o botão de encerrar partida, sem nenhum erro no console.
-A versão da `dist/` passa pelo mesmo teste de abertura e criação de item.
+透過此原始碼在模擬手機瀏覽器中執行後，已確認以下功能：遊戲可正常開啟、管理員面板可建立物品
+（含屬性編輯器）、珠寶商（建立、鑲嵌、取下、破壞寶石）、其他天賦分支、預設組合、
+節慶（球體與獎勵）、離線無盡之塔，以及結束對局按鈕均可正常運作，主控台沒有錯誤。
+`dist/` 版本也已通過相同的啟動畫面與建立物品測試。
