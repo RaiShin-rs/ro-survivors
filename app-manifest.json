@@ -1,8 +1,8 @@
 {
   "name": "Rune Survivors",
   "short_name": "Rune Survivors",
-  "description": "Sobrevive a las hordas de Rune-Midgard.",
-  "lang": "es",
+  "description": "在 Rune-Midgard 的敵軍中存活下去。",
+  "lang": "zh-TW",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="zh-TW">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Aviso legal, regras e privacidade · Rune Survivors</title>
-    <meta name="description" content="Rune Survivors: quem mantém o projeto, regras de uso, privacidade, loja e direitos." />
+    <title>法律聲明、規則與隱私 · Rune Survivors</title>
+    <meta name="description" content="Rune Survivors：專案維護者、使用規則、隱私權、商店與權利說明。" />
     <link rel="icon" type="image/png" href="app-icons/favicon-ro-64.png" />
     <link rel="stylesheet" href="fonts/fonts.css" />
     <style>
-      /* misma paleta clara que el juego (style.css) */
+      /* 與遊戲相同的淺色配色（style.css） */
       :root { --blue-1: #6f8fd8; --blue-2: #3a5bb4; --blue-3: #24418e; --panel: #f6f8fd; --panel-2: #eaeff9; --line: #d3dbef; --border: #6b7ba8; --text: #24304f; --muted: #6c7896; }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
@@ -25,7 +25,7 @@
       .lang button.active { background: var(--blue-2); color: #fff; }
       article { padding: 6px 24px 24px; }
       .lead { margin: 18px 0 4px; font-size: 16px; }
-      /* resumen: tarjetas de una línea */
+      /* 摘要：單行卡片 */
       .summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 14px 0 6px; padding: 0; list-style: none; }
       .summary li { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 14px; line-height: 1.4; }
       .summary b { display: block; color: var(--blue-3); }
@@ -148,7 +148,7 @@
       </article>
     </main>
     <script>
-      // idioma: ?lang=, senão o das opções do jogo, senão o do navegador
+      // 語言：優先使用 ?lang=，其次使用遊戲設定，最後使用瀏覽器語言
       (function () {
         var langs = ['pt-BR', 'en', 'es', 'zh-TW'], titles = {'pt-BR': 'Aviso legal, regras e privacidade · Rune Survivors','en': 'Legal notice, rules and privacy · Rune Survivors','es': 'Aviso legal, normas y privacidad · Rune Survivors','zh-TW': '法律聲明、規則與隱私 · Rune Survivors'};
         var pick = new URLSearchParams(location.search).get('lang');

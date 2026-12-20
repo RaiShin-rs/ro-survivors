@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" translate="no">
+<html lang="zh-TW" translate="no">
   <head>
     <meta charset="UTF-8" />
-    <!-- el juego trae su propio inglés: el traductor del navegador rompía textos («+1 VIT» salía como «+1 years») -->
+    <!-- 此遊戲使用自己的多語言翻譯：瀏覽器翻譯會破壞文字（例如將「+1 VIT」變成「+1 years」） -->
     <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -10,21 +10,21 @@
     <meta name="theme-color" content="#8fa8de" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Rune Survivors" />
-    <!-- con credenciales: en staging (contraseña de nginx) el navegador lo pedía sin ella y salía un 401 en la consola -->
+    <!-- 使用憑證：在 staging（nginx 密碼）環境中，若瀏覽器未附帶憑證會出現主控台 401 錯誤 -->
     <link rel="manifest" href="app-manifest.json" crossorigin="use-credentials" />
-    <!-- Google pide el favicon en un múltiplo de 48 px (el de 192) y mira también /favicon.ico -->
+    <!-- Google 要求 favicon 尺寸為 48 的倍數（此處為 192），也會檢查 /favicon.ico -->
     <link rel="icon" type="image/png" sizes="192x192" href="app-icons/app-ro-192.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="app-icons/favicon-ro-64.png" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="app-icons/app-ro-apple-180.png" />
     <link rel="stylesheet" href="fonts/fonts.css" />
-    <title>Rune Survivors⁠​​‌​​‌​​​‌​​‌‌‌‌‌​‌​‌​‌‌‌‌​‌‌‌‌‌⁠ · Free Ragnarok Online–inspired survivors game in your browser</title>
-    <!-- vista previa al compartir el enlace (Reddit, Discord, X...): URLs absolutas al dominio final -->
-    <meta name="description" content="Rune Survivors: a free, unofficial Ragnarok Online–inspired survivors game. Play in your browser, no sign-up: pick a job, survive the hordes and meet other players in Prontera." />
+    <title>Rune Survivors · 瀏覽器中的免費 Ragnarok Online 風格倖存者遊戲</title>
+    <!-- 分享連結時的預覽（Reddit、Discord、X 等）：使用最終網域的絕對網址 -->
+    <meta name="description" content="Rune Survivors：免費、非官方的 Ragnarok Online 風格倖存者遊戲。直接在瀏覽器中遊玩，不需註冊：選擇職業、在敵軍中存活，並在普隆德拉與其他玩家相遇。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Rune Survivors" />
     <meta property="og:title" content="Rune Survivors" />
-    <meta property="og:description" content="A free Ragnarok Online–inspired survivors game in your browser. No sign-up, no ads." />
+    <meta property="og:description" content="在瀏覽器中免費遊玩的 Ragnarok Online 風格倖存者遊戲。不需註冊，也沒有廣告。" />
     <meta property="og:image" content="splash/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -37,7 +37,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
     <link rel="stylesheet" crossorigin href="./estilos/jogo.css">
   </head>
   <body>
-    <!-- Cloudflare no cifra los correos de la página (su script no corre en la ventana del aviso legal del juego) -->
+    <!-- Cloudflare 不會為頁面中的電子郵件加密（其腳本不會在遊戲的法律聲明視窗中執行） -->
     <!--email_off-->
     <div id="stage"></div>
 
@@ -122,7 +122,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
       </div>
     </div>
 
-    <!-- amigos de la plaza (friends.ts) -->
+    <!-- 廣場中的好友（friends.ts） -->
     <div id="friends" class="overlay hidden">
       <div class="ro-window friends-window">
         <div class="ro-title">Amigos <small id="fr-count"></small></div>
@@ -138,7 +138,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
       </div>
     </div>
 
-    <!-- inspeccionar a otro jugador del lobby (inspect.ts): su equipo, estadísticas y récord, sin poder tocar nada -->
+    <!-- 查看大廳中的其他玩家（inspect.ts）：顯示裝備、屬性與紀錄，不允許修改 -->
     <div id="inspect" class="overlay hidden">
       <div class="ro-window inspect-window">
         <div class="ro-title" id="ins-title"></div>
@@ -172,7 +172,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
       </div>
     </div>
 
-    <!-- comercio con otro jugador del lobby (trade.ts): las dos ofertas, tu inventario y un chat entre los dos -->
+    <!-- 與大廳中的其他玩家交易（trade.ts）：雙方提供的物品、你的背包以及雙方聊天 -->
     <div id="trade" class="overlay hidden">
       <div class="ro-window trade-window">
         <div class="ro-title" id="tr-title"></div>
@@ -229,7 +229,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
           </div>
         </div>
       </div>
-      <!-- barra de perfil (profile.ts): retrato, cuenta, crear cuenta si es de invitado y salir a la portada -->
+      <!-- 個人資料列（profile.ts）：頭像、帳號、訪客建立帳號，以及返回封面 -->
       <div id="profile-bar">
         <button id="pb-portrait" title="Cambiar retrato"><canvas width="128" height="128"></canvas><span class="pb-edit">✎</span></button>
         <div class="pb-panel">
@@ -244,7 +244,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
       </div>
     </div>
 
-    <!-- aviso legal dentro del juego (splash.ts): el texto se carga de legal.html, que sigue siendo su página -->
+    <!-- 遊戲內法律聲明（splash.ts）：文字從仍可作為獨立頁面的 legal.html 載入 -->
     <div id="legal-popup" class="overlay hidden">
       <div class="ro-window legal-window">
         <div class="ro-title">Aviso legal, normas y privacidad</div>
@@ -256,7 +256,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
       </div>
     </div>
 
-    <!-- novedades (news.ts): el CHANGELOG.md del repositorio, empaquetado con el juego -->
+    <!-- 更新消息（news.ts）：隨遊戲封裝的儲存庫 CHANGELOG.md -->
     <div id="news-popup" class="overlay hidden">
       <div class="ro-window news-window">
         <div class="ro-title">Novedades</div>
@@ -268,12 +268,12 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
       </div>
     </div>
 
-    <!-- preguntas de seguridad al entrar (accountwin.ts): se configuran una sola vez -->
+    <!-- 登入時的安全問題（accountwin.ts）：只需設定一次 -->
     <div id="account-popup" class="overlay hidden">
       <div class="ro-window acc-window">
         <div class="ro-title">Preguntas de seguridad</div>
         <div class="ro-body">
-          <!-- al entrar sin preguntas (cuenta de antes) o con las que le dimos desde el panel: por qué y lo importante -->
+          <!-- 若為未設定問題的舊帳號，或設定了管理員面板提供的問題：說明原因與重要資訊 -->
           <div class="acc-intro" id="acc-intro">
             <b>Protege tu cuenta</b>
             <p class="acc-why" id="acc-why-none">Ahora puedes configurar, si quieres, unas preguntas de seguridad para tu cuenta.</p>
@@ -420,7 +420,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
             <div class="btn-row cp-reset-row"><span class="muted desktop-only">Clic: añadir punto · Clic derecho: quitar</span><span class="muted touch-only">Toca un talento para ver su ficha y subirlo o bajarlo</span><span class="spacer"></span><button class="ro-btn small hidden" id="cp-spec-reset">Reiniciar especialización</button><button class="ro-btn small" id="cp-reset">Reiniciar talentos</button></div>
           </div>
         </div>
-        <!-- a los campos se sale desde el capitán de expediciones del lobby -->
+        <!-- 欄位可從大廳的遠征隊長進入 -->
         <div class="btn-row pad cp-foot">
           <button class="ro-btn" id="cp-back">Cambiar personaje</button>
         </div>
@@ -435,7 +435,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
       <div id="tooltip" class="tooltip hidden"></div>
     </div>
 
-    <!-- elegir mejora u objeto (picker.ts): cartas sobre fondo negro, con el aura en el canvas de detrás -->
+    <!-- 選擇升級或物品（picker.ts）：黑色背景上的卡片，後方畫布顯示光環 -->
     <div id="picker" class="hidden">
       <canvas id="pk-aura"></canvas>
       <div class="pk-inner">
@@ -514,7 +514,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
       </div>
     </div>
 
-    <!-- el Guardián de la Endless Tower (towerkeeper.ts): con la forma del selector de stages -->
+    <!-- 無盡之塔守護者（towerkeeper.ts）：採用關卡選擇器樣式 -->
     <div id="towerkeeper" class="overlay hidden">
       <div class="ro-window stages-window">
         <div class="ro-title">Guardián de la Torre</div>
@@ -626,7 +626,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
       </div>
     </div>
 
-    <!-- el Bibliotecario (wiki.ts): la wiki del juego, con la forma del selector de stages -->
+    <!-- 圖書館員（wiki.ts）：遊戲百科，採用關卡選擇器樣式 -->
     <div id="wiki" class="overlay hidden">
       <div class="ro-window stages-window wiki-window">
         <div class="ro-title">Bibliotecario de Prontera</div>
@@ -728,7 +728,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
 
     <div id="drop-reveal" class="hidden"></div>
 
-    <!-- portada (splash.ts): Prontera de fondo, el logo y la ventana para entrar; hace de pantalla de carga -->
+    <!-- 遊戲封面（splash.ts）：以普隆德拉為背景，顯示標誌與登入視窗；兼作載入畫面 -->
     <div id="splash">
       <div class="sp-bg"></div>
       <div class="sp-veil"></div>
@@ -748,16 +748,16 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
             <button role="tab" data-sp-tab="login">Entrar</button>
             <button role="tab" data-sp-tab="register">Crear cuenta</button>
           </div>
-          <!-- invitado: la partida vive en este navegador, como hasta ahora -->
+          <!-- 訪客：對局保存在此瀏覽器中，與目前相同 -->
           <div class="sp-pane" data-sp-pane="guest">
             <div class="sp-feat"><img src="assets/items/1101.png" alt="" />Elige job, empuña tu arma y aguanta la horda. Sin descargas.</div>
             <div class="sp-feat"><img src="assets/items/501.png" alt="" />Tus personajes y su equipo se guardan en tu cuenta.</div>
             <div class="sp-feat"><img src="assets/items/2220.png" alt="" />A comerciar en la plaza y a jugar con tus personajes desde cualquier sitio.</div>
             <button class="ro-btn primary sp-submit" id="sp-play" disabled><i class="sp-fill"></i><span>Cargando…</span></button>
-            <!-- con la sesión de una cuenta guardada: cerrarla y volver a Invitado / Entrar / Crear cuenta -->
+            <!-- 使用已儲存帳號的登入階段：登出後返回訪客／登入／建立帳號 -->
             <button class="ro-btn small sp-leave hidden" id="sp-leave" type="button">Salir</button>
           </div>
-          <!-- cuentas (usuario + contraseña, sin email): account.ts -->
+          <!-- 帳號（使用者名稱＋密碼，不需要電子郵件）：account.ts -->
           <form class="sp-pane hidden" data-sp-pane="login" id="sp-login" autocomplete="on">
             <fieldset class="sp-form">
               <label class="sp-field">Usuario <input name="username" autocomplete="username" maxlength="16" spellcheck="false" /></label>
@@ -767,9 +767,9 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
             </fieldset>
             <button class="sp-link" type="button" id="sp-forgot">¿Has olvidado la contraseña?</button>
           </form>
-          <!-- contraseña olvidada (no es una pestaña: se llega desde Entrar): usuario + las 5 preguntas de seguridad -->
+          <!-- 忘記密碼（不是獨立分頁，從登入畫面進入）：使用者名稱＋5 個安全問題 -->
           <div class="sp-pane hidden" data-sp-pane="recover">
-            <!-- paso 1: usuario + las 5 respuestas (3 intentos fallidos por cuenta cada 7 días) -->
+            <!-- 步驟 1：使用者名稱＋5 個答案（每個帳號每 7 天最多 3 次失敗嘗試） -->
             <form id="sp-recover" autocomplete="off">
               <fieldset class="sp-form">
                 <small class="sp-note rq-help">Contesta las 5 preguntas de seguridad de tu cuenta. Si aciertas, podrás poner una contraseña nueva. Tienes 3 intentos a la semana.</small>
@@ -779,7 +779,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
                 <button class="ro-btn primary sp-submit" type="submit">Comprobar respuestas</button>
               </fieldset>
             </form>
-            <!-- paso 2: respuestas correctas → contraseña nueva, dos veces -->
+            <!-- 步驟 2：答案正確後輸入新密碼，並重複輸入一次 -->
             <form id="sp-reset" class="hidden" autocomplete="on">
               <fieldset class="sp-form">
                 <div class="sp-ok">Respuestas correctas. Elige tu contraseña nueva.</div>
@@ -794,12 +794,12 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
           </div>
           <form class="sp-pane hidden" data-sp-pane="register" id="sp-register" autocomplete="on">
             <fieldset class="sp-form">
-              <!-- desde el 12/11 no se juega de invitado (splash.ts needAccount): con uno de antes en este navegador, este aviso -->
+              <!-- 自 12/11 起不再允許訪客遊玩（splash.ts needAccount）：若此瀏覽器已有舊訪客資料，顯示此提示 -->
               <div class="sp-ok hidden" id="sp-guest-note">Ya no se puede jugar como invitado. Crea tu cuenta y conservarás todo tu progreso.</div>
               <label class="sp-field">Usuario <input name="username" autocomplete="username" maxlength="16" spellcheck="false" /></label>
               <label class="sp-field">Contraseña <input name="password" type="password" autocomplete="new-password" minlength="8" /></label>
               <label class="sp-field">Repite la contraseña <input name="password2" type="password" autocomplete="new-password" minlength="8" /></label>
-              <!-- opcionales: sin ellas la cuenta no se puede recuperar, y es para siempre (splash.ts) -->
+              <!-- 選用：若不設定，帳號無法在遺失密碼時恢復，而且無法再變更（splash.ts） -->
               <div class="rq-head">Preguntas de seguridad <small>(opcional)</small></div>
               <label class="sp-check"><input name="questions" type="checkbox" checked />Configurar preguntas para poder recuperar la contraseña si la olvido</label>
               <small class="sp-note rq-help" id="sp-rq-help">Sin email, si olvidas la contraseña la única forma de recuperar la cuenta son estas 5 respuestas. Recuérdalas o apúntalas en un sitio seguro.</small>
@@ -811,7 +811,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
             </fieldset>
             <small class="sp-note" id="sp-upload-note">De invitado se suben los personajes, su equipo y sus cartas, pero no los Puntos Kafra ni los minerales; lo subido se puede usar, no comerciar.</small>
           </form>
-          <!-- mantenimiento (maintenance.ts): por qué no se puede jugar ahora -->
+          <!-- 維護中（maintenance.ts）：說明目前無法遊玩的原因 -->
           <small class="sp-maint hidden" id="sp-maint"></small>
           <small class="sp-soon hidden">Las cuentas llegan muy pronto. De momento, juega como invitado.</small>
           <small class="sp-status" id="sp-version"></small>
@@ -827,7 +827,7 @@ fetch('src/main.js',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.h
          del splash para quedar encima de la selección y la creación; en la plaza y en partida no sale -->
     <div class="sp-top" id="sp-top">
       <div class="sp-links sp-top-links"><a class="discord" target="_blank" rel="noopener">Discord</a></div>
-      <!-- la wiki del Bibliotecario (wiki.ts), también sin entrar en la plaza -->
+      <!-- 圖書館員的百科（wiki.ts）；進入廣場後也不會顯示 -->
       <button class="sp-news-btn" id="wiki-btn" type="button">Wiki</button>
       <a class="sp-news-btn sp-dl-btn" id="talents-btn" href="talents.html" target="_blank" rel="noopener">Talentos</a>
       <button class="sp-news-btn" id="news-btn">Novedades</button>
