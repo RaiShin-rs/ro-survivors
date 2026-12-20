@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="en" translate="no">
+<html lang="zh-TW" translate="no">
   <head>
     <meta charset="UTF-8" />
-    <!-- el juego trae su propio inglés: el traductor del navegador rompía textos («+1 VIT» salía como «+1 years») -->
+    <!-- 此遊戲使用自己的多語言翻譯：瀏覽器翻譯會破壞文字（例如將「+1 VIT」變成「+1 years」） -->
     <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Talent trees · Rune Survivors</title>
-    <meta name="description" content="The talent trees of every class in Rune Survivors: 1st and 2nd jobs, with their skills and what each talent does." />
+    <title>天賦樹 · Rune Survivors</title>
+    <meta name="description" content="Rune Survivors 各職業的天賦樹：包含一轉與二轉職業、技能，以及每項天賦的效果。" />
     <link rel="icon" type="image/png" href="app-icons/favicon-ro-64.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" />
     <style>
-      /* misma paleta clara que el juego y que legal.html / credits.html */
+      /* 與遊戲以及 legal.html、credits.html 相同的淺色配色 */
       :root { --blue-1: #6f8fd8; --blue-2: #3a5bb4; --blue-3: #24418e; --panel: #f6f8fd; --panel-2: #eaeff9; --line: #d3dbef; --border: #6b7ba8; --text: #24304f; --muted: #6c7896; --green: #3f9a55; }
       * { box-sizing: border-box; }
       body {
@@ -31,9 +31,9 @@
       .lead { margin: 4px 0 14px; color: var(--muted); }
       .loading { padding: 40px; text-align: center; color: var(--muted); }
 
-      /* clases: cada 1st job con sus 2nd jobs */
+      /* 職業：每個一轉職業及其二轉職業 */
       #jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-bottom: 16px; }
-      /* arriba el 1st job; debajo, un poco metidos, sus 2nd jobs (siempre dos filas, aunque no tenga) */
+      /* 上方為一轉職業；下方縮排顯示其二轉職業（始終保留兩排，即使沒有職業） */
       .line { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 6px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
       .line .seconds { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-height: 32px; padding-left: 14px; border-left: 2px solid var(--line); margin-left: 15px; }
       .line .none { font-size: 12px; color: var(--muted); padding: 0 6px; }
@@ -43,7 +43,7 @@
       .job:hover { background: var(--panel-2); }
       .job.active { background: var(--blue-2); color: #fff; border-color: var(--blue-3); }
 
-      /* la clase elegida */
+      /* 已選擇的職業 */
       .jobhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }
       .jobhead img { width: 32px; height: 32px; image-rendering: pixelated; object-fit: contain; }
       .jobhead h2 { margin: 0; font-size: 20px; font-weight: 900; color: var(--blue-3); }
@@ -56,8 +56,8 @@
       .skill { width: 34px; height: 34px; padding: 3px; border-radius: 8px; background: #fff; border: 1px solid var(--line); cursor: help; }
       .skill img { width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
 
-      /* ficha del talento (o skill) señalado */
-      /* ficha flotante del talento o la skill señalados (talentpage.ts point) */
+      /* 目前指向的天賦（或技能）資訊卡 */
+      /* 浮動顯示目前指向的天賦或技能（talentpage.ts point） */
       #tip { position: fixed; z-index: 20; display: none; max-width: min(340px, calc(100vw - 16px)); padding: 9px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--border); box-shadow: 0 10px 28px rgba(36, 65, 142, 0.25); font-size: 13px; line-height: 1.45; pointer-events: none; }
       #tip.show { display: block; }
       #tip b.n { color: var(--blue-3); font-weight: 900; }
@@ -65,7 +65,7 @@
       #tip .req { color: #a0522d; }
       #tip .wpn { color: var(--blue-2); }
 
-      /* árboles */
+      /* 天賦樹 */
       .trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
       .tree { border-radius: 12px; border: 1px solid var(--line); background: #fff; overflow: hidden; }
       .tree-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; color: #fff; font-weight: 900; background: linear-gradient(180deg, #8eaaf0, var(--blue-2)); }
@@ -86,7 +86,7 @@
       .talent.final { border-color: #c79a3a; }
       .talent:hover, .talent.on { border-color: var(--blue-2); box-shadow: 0 0 0 3px rgba(58, 91, 180, 0.25); }
       .talent .w { position: absolute; left: -6px; top: -7px; font-size: 11px; }
-      /* calculadora: puntos puestos, como en el panel del juego */
+      /* 計算器：已配置點數，與遊戲面板相同 */
       .calc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
       .calc > b { font-weight: 900; color: var(--blue-3); }
       .calc button { border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 900; font-size: 13px; color: var(--blue-2); padding: 2px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
@@ -97,7 +97,7 @@
       .talent.some { border-color: var(--green); background: #eef8f0; }
       .talent.maxed { border-color: #c79a3a; background: #fff4dd; }
       .talent.some .rk, .talent.maxed .rk { color: var(--text); border-color: currentColor; }
-      /* apagados sin transparencia: con opacity las flechas se veían a través de las casillas */
+      /* 關閉透明效果：使用 opacity 時箭頭會透過格子顯示 */
       .talent.locked img { filter: grayscale(1) opacity(0.45); }
       .talent.closed { background: #eceff5; border-style: dashed; }
       .talent.closed img { filter: grayscale(1) opacity(0.25); }
@@ -112,7 +112,7 @@
       footer { margin-top: 18px; font-size: 13px; color: var(--muted); }
       @media (max-width: 520px) {
         article { padding: 12px; } body { padding: 10px 8px 30px; }
-        /* en el móvil, dos líneas de clases por fila para no llenar la pantalla antes de los árboles */
+        /* 在手機上，每列顯示兩排職業，以免畫面在天賦樹前塞滿 */
         #jobs { grid-template-columns: 1fr 1fr; gap: 6px; }
         .line { padding: 4px; }
         .line .seconds { flex-direction: column; align-items: flex-start; padding-left: 4px; margin-left: 6px; }
@@ -125,9 +125,9 @@
   <body>
     <main>
       <header>
-        <h1 id="title">Árboles de talentos</h1>
+        <h1 id="title">天賦樹</h1>
         <div class="lang"><button data-l="es">ES</button><button data-l="en">EN</button><button data-l="zh-TW">中文</button></div>
-        <a class="home" id="home" href="./">Jugar</a>
+        <a class="home" id="home" href="./">開始遊戲</a>
       </header>
       <article>
         <p class="lead" id="lead"></p>

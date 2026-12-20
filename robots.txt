@@ -1,24 +1,16 @@
-# As a condition of accessing this website, you agree to abide by the following
-# content signals:
+# 存取本網站即表示你同意遵守以下內容訊號：
 
-# (a)  If a content-signal = yes, you may collect content for the corresponding
-#      use.
-# (b)  If a content-signal = no, you may not collect content for the
-#      corresponding use.
-# (c)  If the website operator does not include a content signal for a
-#      corresponding use, the website operator neither grants nor restricts
-#      permission via content signal with respect to the corresponding use.
+# (a) 若內容訊號為 yes，你可以依相應用途蒐集內容。
+# (b) 若內容訊號為 no，你不得依相應用途蒐集內容。
+# (c) 若網站經營者未針對相應用途提供內容訊號，則不透過內容訊號授予或限制權限。
 
-# The content signals and their meanings are:
+# 內容訊號及其意義如下：
 
-# search:   building a search index and providing search results (e.g., returning
-#           hyperlinks and short excerpts from your website's contents). Search does not
-#           include providing AI-generated search summaries.
-# ai-input: inputting content into one or more AI models (e.g., retrieval
-#           augmented generation, grounding, or other real-time taking of content for
-#           generative AI search answers).
-# ai-train: training or fine-tuning AI models.
+# search：建立搜尋索引並提供搜尋結果（例如回傳網站內容的連結與短篇摘錄）。
+#         不包括提供 AI 產生的搜尋摘要。
+# ai-input：將內容輸入一個或多個 AI 模型（例如擷取增強生成、根據資料背景，
+#           或以其他即時方式取得內容，用於產生式 AI 搜尋回答）。
+# ai-train：訓練或微調模型。
 
-# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF
-# RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT
-# AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
+# 透過內容訊號所表示的任何限制，皆明確保留歐盟《2019/790號版權及相關權利
+# 指令》第4條規定之數位單一市場權利。

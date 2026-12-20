@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-TW">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Credits · Rune Survivors</title>
-    <meta name="description" content="How Rune Survivors was made (with artificial intelligence), who owns Ragnarok Online and what inspired it." />
+    <title>製作名單 · Rune Survivors</title>
+    <meta name="description" content="Rune Survivors 如何使用人工智慧製作、Ragnarok Online 的版權歸屬，以及遊戲靈感來源。" />
     <link rel="icon" type="image/png" href="app-icons/favicon-ro-64.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" />
     <style>
-      /* misma paleta clara que el juego (style.css) */
+      /* 與遊戲相同的淺色配色（style.css） */
       :root { --blue-1: #6f8fd8; --blue-2: #3a5bb4; --blue-3: #24418e; --panel: #f6f8fd; --panel-2: #eaeff9; --line: #d3dbef; --border: #6b7ba8; --text: #24304f; --muted: #6c7896; }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
@@ -27,7 +27,7 @@
       .lang button.active { background: var(--blue-2); color: #fff; }
       article { padding: 6px 24px 24px; }
       .lead { margin: 18px 0 4px; font-size: 16px; }
-      /* resumen: tarjetas de una línea */
+      /* 摘要：單行卡片 */
       .summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 14px 0 6px; padding: 0; list-style: none; }
       .summary li { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 14px; line-height: 1.4; }
       .summary b { display: block; color: var(--blue-3); }
@@ -51,7 +51,7 @@
     </style>
   </head>
   <body>
-    <!-- Cloudflare no cifra los correos de la página (su script no corre en la ventana del aviso legal del juego) -->
+    <!-- Cloudflare 不會為頁面中的電子郵件加密（其腳本不會在遊戲的法律聲明視窗中執行） -->
     <!--email_off-->
     <main>
       <header>
@@ -59,7 +59,7 @@
         <div class="lang"><button data-set="es">ES</button><button data-set="en">EN</button><button data-set="zh-TW">中文</button></div>
       </header>
 
-      <!-- ===================== ESPAÑOL ===================== -->
+      <!-- ===================== 西班牙文 ===================== -->
       <article data-lang="es">
         <h2 id="ia">Hecho con inteligencia artificial</h2>
         <p>El código, buena parte de los textos y las herramientas de Rune Survivors se han escrito con <b>Claude</b> (Anthropic). Los gráficos, sonidos y música son los del cliente de Ragnarok Online.</p>
@@ -80,7 +80,7 @@
         <a class="back" href="./">Volver al juego</a>
       </article>
 
-      <!-- ===================== ENGLISH ===================== -->
+      <!-- ===================== 英文 ===================== -->
       <article data-lang="en">
         <h2 id="ai">Made with artificial intelligence</h2>
         <p>Rune Survivors' code, much of its text and its tools have been written with <b>Claude</b> (Anthropic). The graphics, sounds and music are those of the Ragnarok Online client.</p>
@@ -122,7 +122,7 @@
       </article>
     </main>
     <script>
-      // idioma: ?lang=, si no el de las opciones del juego, si no el del navegador
+      // 語言：優先使用 ?lang=，其次使用遊戲設定，最後使用瀏覽器語言
       (function () {
         var params = new URLSearchParams(location.search);
         var pick = params.get('lang');
@@ -131,12 +131,12 @@
         }
         var nav = (navigator.language || '').toLowerCase();
         if (!pick) pick = nav.indexOf('es') === 0 ? 'es' : nav.indexOf('zh') === 0 ? 'zh-TW' : 'en';
-        // secciones equivalentes en los dos idiomas, para los enlaces con #
+        // 兩種語言的對應章節，用於處理帶 # 的連結
         var es = ['ia', 'ragnarok', 'inspiracion', 'comunidad', 'tecnologia', 'gracias'];
         var en = ['ai', 'ragnarok-online', 'inspiration', 'community', 'technology', 'thanks'];
         var zh = en.map(function (id) { return id + '-zh'; });
         var hash = location.hash.slice(1);
-        // un enlace en inglés (#takedown) abre la versión en inglés si no se pide otra cosa
+        // 英文連結（#takedown）若未指定語言，則開啟英文版本
         if (!params.get('lang') && en.indexOf(hash) >= 0) pick = 'en';
         if (!params.get('lang') && zh.indexOf(hash) >= 0) pick = 'zh-TW';
         function set(l) {
@@ -145,7 +145,7 @@
           document.querySelectorAll('[data-set]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-set') === document.documentElement.lang); });
         }
         set(pick);
-        // el ancla del otro idioma salta a su sección equivalente
+        // 其他語言的錨點會跳到對應章節
         var lang = document.documentElement.lang;
         var ids = { es: es, en: en, 'zh-TW': zh }[lang];
         [es, en, zh].forEach(function (list) { var i = list.indexOf(hash); if (i >= 0 && list !== ids) location.replace('#' + ids[i]); });
